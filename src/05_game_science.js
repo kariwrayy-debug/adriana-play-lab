@@ -1,6 +1,9 @@
 /* =====================================================================
    2. Science mix: what happens when two things meet?
-   a, b, what they make, why, how it looks
+   4yo UI/UX edition: big visual goal bubble (no reading needed), tactile
+   tap-or-swirl mixing bowl with sparkling finger trail, richer reactions
+   (rainbow burst, snowflakes, bubbles, steam puffs, growing leaves),
+   gentle curiosity-positive feedback, and fixed accuracy tracking!
    ===================================================================== */
 const MIX=[
  ['fire','water','steam','The hot fire turns water into steam. Steam is a gas!','puff'],
@@ -17,7 +20,7 @@ const MIX=[
  ['cold','steam','cloud','Cold air turns steam into tiny drops. That is a cloud!','puff'],
  ['cloud','water','rain','When a cloud holds too much water, it rains!','splash'],
  ['cloud','cold','snow','When clouds are freezing cold, the drops turn into snow.','frost'],
- ['rain','sun','rainbow','Raindrops split sunlight into all its colors!','spark'],
+ ['rain','sun','rainbow','Raindrops split sunlight into all its colors!','rainbow'],
  ['cold','rain','ice','Freezing cold turns raindrops into ice.','frost'],
  ['snow','snow','snowman','Pack lots of snow together and you can build a snowman!','frost'],
  ['seed','water','sprout','Water wakes up the seed, and it starts to grow.','grow'],
@@ -55,59 +58,199 @@ const LAB=[ // what is on the shelf, and which experiments belong to the level
 ];
 const elBtn=(n,c='el')=>`<button class="${c}" data-e="${n}" aria-label="${n}"><span>${tile(n)}</span><b class="word">${n}</b></button>`;
 let labBag=[],labLv=0,labTurn=0;
-function science(){
-  const L=LAB[D.science.lv-1];if(labLv!==D.science.lv||!labBag.length){labLv=D.science.lv;labBag=shuffle(L.do)}
-  let job=labBag.pop(),shelf,target,recipe,guess=false;
-  if(L.chain){[target,...shelf]=job;shelf=[...shelf]}
-  else{shelf=[...L.shelf];
-    if(job.includes('+')){recipe=mixOf(...job.split('+'));guess=true}else{recipe=MIX.find(m=>m[2]===job&&shelf.includes(m[0])&&shelf.includes(m[1]));guess=shelf.includes(job)||labTurn++%2===0}
-    target=recipe[2]}
-  let inside=[],busy=false,miss=0,runs=0;
-  const opts=guess?shuffle([target,...shuffle([...new Set(MIX.filter(m=>m[2]!==target&&!recipe.slice(0,2).includes(m[2])).map(m=>m[2]))]).slice(0,D.science.lv<3?2:3)]):[];
-  const rowsFor=n=>narrow()?Math.ceil(n/2):wide()?Math.min(3,Math.ceil(n/2)):n<=5?n:innerWidth>innerHeight?Math.min(n,9):Math.ceil(n/2);
-  frame('science',`<div class="stage"><div class="exp">${guess?'':`<div class="goal">${tile(target)}<b class="word">${target}</b></div>`}
-    <div class="mixrow"><button class="dish d1" aria-label="First thing"></button><b class="sign">+</b><button class="dish d2" aria-label="Second thing"></button><b class="sign">=</b><div class="dish res"><b class="word" style="font-size:9vmin;color:#17b3c4">?</b></div></div>
-    <button class="mixbtn wait" aria-label="Mix">${ICON.mix}</button></div></div><div class="tray"></div>`,'--tray:33%');
-  $('.stage').dataset.target=target;
-  const tray=$('.tray'),mix=$('.mixbtn'),dish=i=>$('.d'+i);
-  const fillTray=list=>{tray.className='tray shelf';tray.style.setProperty('--c',rowsFor(list.length));tray.innerHTML=list.map(n=>elBtn(n)).join('')};
-  const reset=()=>{inside=[];[1,2].forEach(i=>{dish(i).innerHTML='';dish(i).className='dish d'+i;dish(i).style.opacity=1});$('.res').innerHTML='<b class="word" style="font-size:9vmin;color:#17b3c4">?</b>';ready()};
-  const ready=()=>{const on=inside.length===2&&!busy;mix.classList.toggle('wait',!on);mix.classList.toggle('pulse',on)};
-  const put=n=>{if(inside.length>1||busy)return;inside.push(n);const d=dish(inside.length);d.innerHTML=tile(n,'class="popin"')+`<b class="word">${n}</b>`;d.dataset.e=n;fx.pop();ready()};
-  function shelfOn(){fillTray(shelf);$$('.el').forEach(el=>drag(el,{tap:()=>{if(busy)return;if(inside.length>1){fx.boop();return}put(el.dataset.e);say(el.dataset.e)},drop:(x,y)=>{if(!busy&&y<tray.getBoundingClientRect().top+30||wide()&&x<tray.getBoundingClientRect().left+30)put(el.dataset.e);return false}}))}
-  async function react(m){
-    busy=true;ready();fx.stir();dish(1).classList.add('go1');dish(2).classList.add('go2');await wait(620);
-    const kind=m?m[4]:'none',[x,y]=mid($('.mixrow .sign'));dish(1).style.opacity=dish(2).style.opacity=.35;
-    if(m){runs++;({puff(){fx.whoosh();hiss(0,1.4,900,3600,.13);for(let i=0;i<22;i++)add({t:'smoke',x:x+rnd(-40,40),y:y+rnd(-20,30),vx:rnd(-60,60),vy:rnd(-190,-50),r:rnd(12,28),life:rnd(1,2),c:pick(['#fff','#eef4ff'])})},
-      splash(){fx.pour();fx.bubbles(12,1);for(let i=0;i<30;i++)add({t:'foam',x,y,vx:rnd(-260,260),vy:rnd(-520,-120),r:rnd(5,13),life:1.3,c:pick(['#bfe6ff','#fff','#6cc4ff'])})},
-      frost(){fx.sparkle();sparks(x,y,34,240,['#fff','#c9f0ff','#8fdcff'])},spark(){fx.fizz(1.5);sparks(x,y,40,280,['#ffe27a','#ff8a1f','#ff4b3e','#fff'])},grow(){[0,2,4,6,8].forEach((n,i)=>setTimeout(()=>fx.note(n),i*110));sparks(x,y,24,200,['#9be88f','#ffe27a','#ff8fc0'])}})[kind]();
-      $('.res').innerHTML=tile(m[2],'class="popin"')+`<b class="word">${m[2]}</b>`;found('science',MIX.indexOf(m))}
-    else{fx.boop();$('.res').innerHTML=tile(inside[0],'style="opacity:.35;width:44%;height:44%"')}
-    await wait(500);busy=false}
-  const tell=m=>`${m[0]===m[1]?`${m[0]} and more ${m[0]}`:`${m[0]} and ${m[1]}`} make ${m[2]}! ${m[3]}`;
-  if(guess){ // predict first, then test the idea
-    const[a,b]=recipe;
-    [a,b].forEach(n=>put(n));mix.style.display='none';tray.innerHTML=opts.map(n=>elBtn(n,'ans chunk el')).join('');$$('.ans').forEach(b=>{b.style.background='#fff';if(b.dataset.e===target)b.dataset.ok=1});
-    prompt(intro('science')+`${a===b?a+' and more '+a:a+' and '+b}. What will they make?`);
-    S.hint=()=>{say(strike()?'It will not be that one.':'Think about what you see outside.')};
-    $$('.ans').forEach(el=>tap(el,async()=>{if(busy||el.dataset.off||el.dataset.done)return;$$('.ans').forEach(e=>e.dataset.done=1);const ok=el.dataset.e===target;el.classList.add('yes');S.hint=null;
-      await sayHere(`You think ${el.dataset.e}. Let us test it!`);await react(recipe);
-      if(!ok){el.classList.remove('yes');$('.ans[data-ok]').classList.add('yes')}
-      if(ok)win('science',{fact:tell(recipe),next:science,extra:'sci',pause:3600});
-      else{ // a wrong prediction is still good science; the same question comes back later
-        labBag.unshift(job);D.science.n++;save();S.prompt=tell(recipe);say(pick(['Surprise! ','Ooh, look! ','Now we know! '])+tell(recipe));await wait(4200);nextBtn(science)}
-    }));
-    return}
-  shelfOn();[1,2].forEach(i=>tap(dish(i),()=>{if(busy||!inside.length)return;fx.pop();const keep=inside.filter((_,j)=>j!==i-1);reset();keep.forEach(put)}));
-  prompt(intro('science')+`Can you make ${target}? Pick two things to mix.`);
-  // Hints name one thing she needs, then the other. In the last level they look for the next step.
-  const step=(t,seen=[])=>{for(const m of MIX.filter(m=>m[2]===t)){const need=[m[0],m[1]].find(e=>!shelf.includes(e));if(!need)return m}for(const m of MIX.filter(m=>m[2]===t)){const need=[m[0],m[1]].filter(e=>!shelf.includes(e));if(need.some(e=>seen.includes(e)))continue;const s=step(need[0],[...seen,t]);if(s)return s}return null};
-  let hs=0,hm=null;S.hint=()=>{const m=step(target);if(!m)return;if(hm!==m){hm=m;hs=0}hs++;const need=hs%2?m[0]:m[1];look($(`.el[data-e="${need}"]`));say(m[2]===target?`One thing you need is ${need}.`:`First you need to make ${m[2]}. Try ${need}.`)};
-  tap(mix,async()=>{if(busy)return;if(inside.length<2){fx.boop();say(inside.length?'Pick one more thing.':'Pick two things first.');return}
-    const m=mixOf(...inside),scene=S.scene;await react(m);
-    if(m&&m[2]===target){win('science',{miss:0,fact:tell(m),next:science,extra:'sci',pause:3800});return}
-    miss++;if(m){const isNew=!shelf.includes(m[2]);await sayHere(tell(m)+` Now, can you make ${target}?`,7500);if(isNew&&shelf.length<10){shelf.push(m[2]);shelfOn();look($(`.el[data-e="${m[2]}"]`))}}
-    else await sayHere(pick([`${inside[0]} and ${inside[1]} did not make anything new. Try another idea!`,'Nothing new that time. Scientists test lots of ideas!','No change! Now we know. What else could you try?']));
-    if(scene===S.scene)reset()});
+
+function sciBurst(kind,x,y){
+  if(kind==='puff'){
+    fx.whoosh();hiss(0,1.4,900,3600,.13);
+    for(let i=0;i<26;i++)add({t:'smoke',x:x+rnd(-46,46),y:y+rnd(-20,30),vx:rnd(-70,70),vy:rnd(-210,-55),r:rnd(14,32),life:rnd(1.1,2.1),c:pick(['#fff','#eef4ff','#dff3ff'])});
+  }else if(kind==='splash'){
+    fx.pour();fx.bubbles(14,1.2);
+    for(let i=0;i<26;i++)add({t:'foam',x,y,vx:rnd(-260,260),vy:rnd(-520,-130),r:rnd(5,13),life:1.3,c:pick(['#bfe6ff','#fff','#6cc4ff'])});
+    for(let i=0;i<8;i++)add({t:'bub',x:x+rnd(-55,55),y:y+rnd(-10,30),vx:rnd(-30,30),vy:rnd(-130,-70),r:rnd(12,24),life:rnd(2.2,3.4),c:'#9fe4ff'});
+  }else if(kind==='frost'){
+    fx.sparkle();sparks(x,y,36,240,['#fff','#c9f0ff','#8fdcff']);
+    for(let i=0;i<16;i++)add({t:'jewel',x:x+rnd(-70,70),y:y-rnd(10,50),vx:rnd(-90,90),vy:rnd(-200,-60),r:rnd(9,16),vr:rnd(-3,3),life:1.8,c:pick(['#fff','#b8f0ff','#7cd8ff'])});
+  }else if(kind==='rainbow'){
+    fx.fanfare();
+    const cols=['#ff4b3e','#ff8a1f','#ffd12e','#35b44a','#2f8bff','#8a4fe0'];
+    for(let i=0;i<42;i++){const a=-Math.PI*(i/41);add({t:'spark',x:x+Math.cos(a)*rnd(20,90),y:y+Math.sin(a)*rnd(20,70),vx:Math.cos(a)*rnd(110,220),vy:Math.sin(a)*rnd(130,240)-40,r:rnd(12,22),life:rnd(.8,1.5),c:cols[i%cols.length]})}
+    for(let i=0;i<14;i++)add({t:'heart',x:x+rnd(-60,60),y:y+rnd(-10,20),vx:rnd(-50,50),vy:rnd(-240,-120),r:rnd(10,16),life:1.8,c:cols[i%cols.length]});
+  }else if(kind==='grow'){
+    [0,2,4,6,8].forEach((n,i)=>setTimeout(()=>fx.note(n),i*105));
+    sparks(x,y,28,220,['#9be88f','#ffe27a','#ff8fc0','#45bd63']);
+    for(let i=0;i<10;i++)add({t:'fly',x:x+rnd(-30,30),y:y+rnd(-10,20),vx:rnd(-130,130),vy:rnd(-190,-90),r:rnd(11,17),life:2.1,c:pick(['#ff6fb1','#ffc928','#8a4fe0','#45bd63'])});
+  }else{
+    fx.fizz(1.5);sparks(x,y,42,290,['#ffe27a','#ff8a1f','#ff4b3e','#fff']);
+  }
 }
 
+function science(){
+  const L=LAB[D.science.lv-1];
+  if(labLv!==D.science.lv||!labBag.length){labLv=D.science.lv;labBag=shuffle(L.do)}
+  let job=labBag.pop(),shelf,target,recipe,guess=false;
+  if(L.chain){[target,...shelf]=job;shelf=[...shelf]}
+  else{
+    shelf=[...L.shelf];
+    if(job.includes('+')){recipe=mixOf(...job.split('+'));guess=true}
+    else{recipe=MIX.find(m=>m[2]===job&&shelf.includes(m[0])&&shelf.includes(m[1]));guess=shelf.includes(job)||labTurn++%2===0}
+    target=recipe[2];
+  }
+  let inside=[],busy=false,miss=0,newOnShelf=null;
+  const opts=guess?shuffle([target,...shuffle([...new Set(MIX.filter(m=>m[2]!==target&&!recipe.slice(0,2).includes(m[2])).map(m=>m[2]))]).slice(0,D.science.lv<3?2:3)]):[];
+  const rowsFor=n=>narrow()?Math.ceil(n/2):wide()?Math.min(3,Math.ceil(n/2)):n<=5?n:innerWidth>innerHeight?Math.min(n,9):Math.ceil(n/2);
+
+  frame('science',`<div class="stage"><div class="exp">${guess?'':`<div class="goal goal-glow">${tile(target)}<b class="word">${target}</b></div>`}
+    <div class="mixrow">
+      <button class="dish d1" aria-label="First thing"></button>
+      <b class="sign">+</b>
+      <button class="dish d2" aria-label="Second thing"></button>
+      <b class="sign">=</b>
+      <div class="dish res"><b class="word sci-q">?</b></div>
+    </div>
+    <button class="mixbtn wait" aria-label="Mix">${ICON.mix}</button>
+  </div></div><div class="tray"></div>`,'--tray:33%');
+
+  $('.stage').dataset.target=target;
+  const tray=$('.tray'),mix=$('.mixbtn'),dish=i=>$('.d'+i),resDish=$('.res');
+
+  const fillTray=list=>{
+    tray.className='tray shelf';
+    tray.style.setProperty('--c',rowsFor(list.length));
+    tray.innerHTML=list.map(n=>elBtn(n,n===newOnShelf?'el el-new popin':'el')).join('');
+  };
+  const ready=()=>{
+    const on=inside.length===2&&!busy;
+    mix.classList.toggle('wait',!on);
+    mix.classList.toggle('pulse',on);
+    resDish.classList.toggle('res-ready',on);
+  };
+  const reset=()=>{
+    inside=[];
+    [1,2].forEach(i=>{dish(i).innerHTML='';dish(i).className='dish d'+i;dish(i).style.opacity=1});
+    resDish.className='dish res';
+    resDish.innerHTML='<b class="word sci-q">?</b>';
+    ready();
+  };
+  const put=n=>{
+    if(inside.length>1||busy)return;
+    inside.push(n);
+    const d=dish(inside.length);
+    d.classList.add('filled');
+    d.innerHTML=tile(n,'class="popin"')+`<b class="word">${n}</b>`;
+    d.dataset.e=n;
+    const[dx,dy]=mid(d);sparks(dx,dy,7,65,['#fff','#ffe27a','#9be88f']);
+    fx.pop();ready();
+  };
+
+  function shelfOn(){
+    fillTray(shelf);
+    $$('.el').forEach(el=>drag(el,{
+      tap:()=>{if(busy)return;if(inside.length>1){fx.boop();return}put(el.dataset.e);say(el.dataset.e)},
+      drop:(x,y)=>{
+        if(!busy&&(y<tray.getBoundingClientRect().top+30||(wide()&&x<tray.getBoundingClientRect().left+30))){
+          put(el.dataset.e);
+        }
+        return false;
+      }
+    }));
+  }
+
+  async function react(m){
+    busy=true;ready();fx.stir();
+    dish(1).classList.add('go1');dish(2).classList.add('go2');
+    resDish.classList.add('res-spin');
+    await wait(640);
+    const kind=m?m[4]:'none',[x,y]=mid($('.mixrow .sign'));
+    dish(1).style.opacity=dish(2).style.opacity=.32;
+    resDish.classList.remove('res-spin');
+    if(m){
+      sciBurst(kind,x,y);
+      resDish.classList.add('res-pop');
+      resDish.innerHTML=tile(m[2],'class="popin"')+`<b class="word">${m[2]}</b>`;
+      found('science',MIX.indexOf(m));
+    }else{
+      fx.boop();
+      resDish.classList.add('res-nope');
+      resDish.innerHTML=`<div class="sci-shrug">${tile(inside[0],'style="opacity:.4;width:44%;height:44%"')}</div>`;
+    }
+    await wait(520);busy=false;
+  }
+
+  const tell=m=>`${m[0]===m[1]?`${m[0]} and more ${m[0]}`:`${m[0]} and ${m[1]}`} make ${m[2]}! ${m[3]}`;
+
+  if(guess){
+    const[a,b]=recipe;
+    [a,b].forEach(n=>put(n));
+    mix.style.display='none';
+    tray.innerHTML=opts.map(n=>elBtn(n,'ans chunk el')).join('');
+    $$('.ans').forEach(btn=>{btn.style.background='#fff';if(btn.dataset.e===target)btn.dataset.ok=1});
+    prompt(intro('science')+`${a===b?a+' and more '+a:a+' and '+b}. What will they make?`);
+    S.hint=()=>{say(strike()?'It will not be that one.':'Think about what you see outside.')};
+    $$('.ans').forEach(el=>tap(el,async()=>{
+      if(busy||el.dataset.off||el.dataset.done)return;
+      $$('.ans').forEach(e=>e.dataset.done=1);
+      const ok=el.dataset.e===target;
+      el.classList.add('yes');S.hint=null;
+      await sayHere(`You think ${el.dataset.e}. Let us test it!`);
+      await react(recipe);
+      if(!ok){el.classList.remove('yes');$('.ans[data-ok]').classList.add('yes')}
+      if(ok)win('science',{miss:0,fact:tell(recipe),next:science,extra:'sci',pause:3400});
+      else{
+        labBag.unshift(job);D.science.n++;save();
+        S.prompt=tell(recipe);
+        say(pick(['Surprise! ','Ooh, look! ','Now we know! '])+tell(recipe));
+        await wait(4000);nextBtn(science);
+      }
+    }));
+    return;
+  }
+
+  shelfOn();
+  [1,2].forEach(i=>tap(dish(i),()=>{
+    if(busy||!inside.length)return;
+    fx.pop();
+    const keep=inside.filter((_,j)=>j!==i-1);
+    reset();keep.forEach(put);
+  }));
+
+  async function doMix(){
+    if(busy)return;
+    if(inside.length<2){fx.boop();say(inside.length?'Pick one more thing.':'Pick two things first.');return}
+    const m=mixOf(...inside),scene=S.scene;
+    await react(m);
+    if(m&&m[2]===target){
+      win('science',{miss,fact:tell(m),next:science,extra:'sci',pause:3600});
+      return;
+    }
+    if(m){
+      // Discovering a different real reaction is awesome — celebrate gently without marking it wrong!
+      const isNew=!shelf.includes(m[2]);
+      await sayHere(tell(m)+` Now, can you make ${target}?`,7000);
+      if(isNew&&shelf.length<10){newOnShelf=m[2];shelf.push(m[2]);shelfOn();look($(`.el[data-e="${m[2]}"]`))}
+    }else{
+      miss++;
+      await sayHere(pick([`${inside[0]} and ${inside[1]} did not make anything new. Try another idea!`,'Nothing new that time. Scientists test lots of ideas!','No change! Now we know. What else could you try?']));
+    }
+    if(scene===S.scene)reset();
+  }
+
+  tap(mix,doMix);
+  // Tapping the glowing "=" result bowl also mixes — super forgiving for tiny fingers!
+  resDish.style.cursor='pointer';
+  tap(resDish,()=>{if(inside.length===2)doMix()});
+
+  prompt(intro('science')+`Can you make ${target}? Pick two things to mix.`);
+  const step=(t,seen=[])=>{
+    for(const m of MIX.filter(m=>m[2]===t)){const need=[m[0],m[1]].find(e=>!shelf.includes(e));if(!need)return m}
+    for(const m of MIX.filter(m=>m[2]===t)){const need=[m[0],m[1]].filter(e=>!shelf.includes(e));if(need.some(e=>seen.includes(e)))continue;const s=step(need[0],[...seen,t]);if(s)return s}
+    return null;
+  };
+  let hs=0,hm=null;
+  S.hint=()=>{
+    const m=step(target);if(!m)return;
+    if(hm!==m){hm=m;hs=0}hs++;
+    const need=hs%2?m[0]:m[1];
+    look($(`.el[data-e="${need}"]`));
+    say(m[2]===target?`One thing you need is ${need}.`:`First you need to make ${m[2]}. Try ${need}.`);
+  };
+}
