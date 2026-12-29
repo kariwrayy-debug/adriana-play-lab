@@ -33,3 +33,4 @@ python3 verify.py
 2. Set **Source** to **Deploy from a branch**.
 3. Choose branch `main` and folder `/ (root)`, then click **Save**.
 4. Open `https://kariwrayy-debug.github.io/adriana-play-lab/` on iPad/iPhone and tap **Share → Add to Home Screen** for full-screen offline play.
+

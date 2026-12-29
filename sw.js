@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adriana-play-lab-v1';
+const CACHE_NAME = 'adriana-play-lab-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -43,3 +43,4 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(req))
   );
 });
+
