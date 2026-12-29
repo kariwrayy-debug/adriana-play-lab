@@ -134,6 +134,14 @@ function math(){
       const tw=cols(sumVal)*U;
       let cells='';
       if(sumVal===10)cells+=`<rect x="${-8}" y="${-5*U-8}" width="${tw+16}" height="${5*U+16}" rx="18" fill="#ffe27a" opacity=".45" stroke="#ffb01f" stroke-width="4"/>`;
+      // Waving Numberblocks-style arms near the top + sturdy boots under the combined friend!
+      const faceRows=Math.min(sumVal,5),rightRows=sumVal>5?Math.min(sumVal-5,5):faceRows;
+      const armYL=-(faceRows-0.5)*U+4,armYR=-(rightRows-0.5)*U+4;
+      const handC=sumVal>5?colB:colA;
+      cells+=`<path d="M2 ${armYL}q-13-2-14-16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-12" cy="${armYL-16}" r="5" fill="${colA}" stroke="${INK}" stroke-width="3"/>`;
+      cells+=`<path d="M${tw-2} ${armYR}q13-2 14-16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="${tw+12}" cy="${armYR-16}" r="5" fill="${handC}" stroke="${INK}" stroke-width="3"/>`;
+      cells+=`<path d="M${tw/2-11} -2v9M${tw/2+11} -2v9" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+      cells+=`<rect x="${tw/2-20}" y="4" width="13" height="7" rx="3.5" fill="${INK}"/><rect x="${tw/2+7}" y="4" width="13" height="7" rx="3.5" fill="${INK}"/>`;
       for(let i=0;i<sumVal;i++){
         const[bx,by]=pos(i),col=i<nums[0]?colA:colB;
         cells+=`<g data-b="m${i}" class="popin" style="animation-delay:${i>=nums[0]?(i-nums[0])*45:0}ms"><g>${cell(bx,by,col,i===Math.min(sumVal,5)-1)}</g></g>`;
@@ -158,7 +166,7 @@ function math(){
       const bSpec=(showBlocks&&(!q||solved))?renderNumberBlocks(v,q?'':'abc'[ti],q):null;
       const mystSpec=(showBlocks&&q&&!solved&&canFindBuild&&mysteryN>0)?renderNumberBlocks(mysteryN,'mys',false):null;
       const visualW=bSpec?bSpec.w:(mystSpec?mystSpec.w:0);
-      const w=Math.max(String(v).length*46+18,visualW+18,q?92:0);
+      const w=Math.max(String(v).length*46+22,visualW+38,q?92:0);
 
       if(q&&!solved){
         const interactive=showBlocks&&canFindBuild;

@@ -490,16 +490,27 @@ const ICON={
   next:svg('0 0 100 70','<path d="M14 35h62M54 10l28 25-28 25" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>')
 };
 
-/* Block people: columns of five, so 7 is seen as "five and two more" */
+/* Block people: Numberblocks-style characters in columns of five */
 const BC=['','#f2453d','#ff8a1f','#ffcf26','#35b44a','#2f8bff','#8a4fe0','#ff7ab8','#0fb3a8','#3f3d9e','#a85a32'];
 const U=44, cols=n=>Math.ceil(n/5);
-const cell=(x,y,c,face)=>`<rect x="${x+1}" y="${y+1}" width="${U-2}" height="${U-2}" rx="9" fill="${c}"/><path d="M${x+1} ${y+U-13}v3a9 9 0 0 0 9 9h${U-20}a9 9 0 0 0 9-9v-3a9 9 0 0 1-9 5h-${U-20}a9 9 0 0 1-9-5z" fill="#000" opacity=".16"/><rect x="${x+7}" y="${y+5}" width="${U-22}" height="5" rx="2.500" fill="#fff" opacity=".45"/>${face?smile(x+U/2,y+U/2+1,.82):''}`;
+const cell=(x,y,c,face)=>`<rect x="${x+1}" y="${y+1}" width="${U-2}" height="${U-2}" rx="9" fill="${c}"/><path d="M${x+1} ${y+U-13}v3a9 9 0 0 0 9 9h${U-20}a9 9 0 0 0 9-9v-3a9 9 0 0 1-9 5h-${U-20}a9 9 0 0 1-9-5z" fill="#000" opacity=".16"/><rect x="${x+7}" y="${y+5}" width="${U-22}" height="5" rx="2.500" fill="#fff" opacity=".45"/>${face?`<circle cx="${x+9}" cy="${y+U/2+7}" r="3.6" fill="#ff9bb5" opacity=".75"/><circle cx="${x+U-9}" cy="${y+U/2+7}" r="3.6" fill="#ff9bb5" opacity=".75"/>${smile(x+U/2,y+U/2+1,.82)}`:''}`;
 const hole=(x,y,c)=>`<rect x="${x+4}" y="${y+4}" width="${U-8}" height="${U-8}" rx="8" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-opacity=".5" stroke-width="3" stroke-dasharray="7 6"/>`;
 const pos=(i)=>[Math.floor(i/5)*U,-(i%5+1)*U];
 // Draws n blocks standing on y=0 from x=0. gone = how many have been taken away.
 function tower(n,{gone=0,tag='',limbs=true,pop=false}={}){
   const c=BC[(n-1)%10+1],keep=n-gone,w=cols(n)*U,top=Math.min(keep,5)-1;let s='';
-  if(limbs)s+=`<path d="M3-30q-16 3-15-14M${w-3}-30q16 3 15-14" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${w/2-11} -2v9h-7M${w/2+11} -2v9h7" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(limbs&&keep>0){
+    const faceRows=Math.min(keep,5),rightRows=keep>5?Math.min(keep-5,5):faceRows;
+    const armYL=-(faceRows-0.5)*U+4;
+    const armYR=-(rightRows-0.5)*U+4;
+    // Cute rounded Numberblocks-style arms waving near the top block!
+    s+=`<path d="M2 ${armYL}q-13-2-14-16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-12" cy="${armYL-16}" r="5" fill="${c}" stroke="${INK}" stroke-width="3"/>`;
+    s+=`<path d="M${w-2} ${armYR}q13-2 14-16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="${w+12}" cy="${armYR-16}" r="5" fill="${c}" stroke="${INK}" stroke-width="3"/>`;
+    // Sturdy legs & little boots at the bottom
+    const lx=w/2-11,rx=w/2+11;
+    s+=`<path d="M${lx} -2v9M${rx} -2v9" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    s+=`<rect x="${lx-9}" y="4" width="13" height="7" rx="3.5" fill="${INK}"/><rect x="${rx-4}" y="4" width="13" height="7" rx="3.5" fill="${INK}"/>`;
+  }
   for(let i=0;i<n;i++){const[x,y]=pos(i);
     s+=i<keep?`<g ${tag?`data-b="${tag}${i}"`:''} class="${pop?'popin':''}" ${pop?`style="animation-delay:${i*90}ms"`:''}><g>${cell(x,y,c,i===top)}</g></g>`:hole(x,y,c)}
   return s;
@@ -869,6 +880,14 @@ function math(){
       const tw=cols(sumVal)*U;
       let cells='';
       if(sumVal===10)cells+=`<rect x="${-8}" y="${-5*U-8}" width="${tw+16}" height="${5*U+16}" rx="18" fill="#ffe27a" opacity=".45" stroke="#ffb01f" stroke-width="4"/>`;
+      // Waving Numberblocks-style arms near the top + sturdy boots under the combined friend!
+      const faceRows=Math.min(sumVal,5),rightRows=sumVal>5?Math.min(sumVal-5,5):faceRows;
+      const armYL=-(faceRows-0.5)*U+4,armYR=-(rightRows-0.5)*U+4;
+      const handC=sumVal>5?colB:colA;
+      cells+=`<path d="M2 ${armYL}q-13-2-14-16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-12" cy="${armYL-16}" r="5" fill="${colA}" stroke="${INK}" stroke-width="3"/>`;
+      cells+=`<path d="M${tw-2} ${armYR}q13-2 14-16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="${tw+12}" cy="${armYR-16}" r="5" fill="${handC}" stroke="${INK}" stroke-width="3"/>`;
+      cells+=`<path d="M${tw/2-11} -2v9M${tw/2+11} -2v9" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+      cells+=`<rect x="${tw/2-20}" y="4" width="13" height="7" rx="3.5" fill="${INK}"/><rect x="${tw/2+7}" y="4" width="13" height="7" rx="3.5" fill="${INK}"/>`;
       for(let i=0;i<sumVal;i++){
         const[bx,by]=pos(i),col=i<nums[0]?colA:colB;
         cells+=`<g data-b="m${i}" class="popin" style="animation-delay:${i>=nums[0]?(i-nums[0])*45:0}ms"><g>${cell(bx,by,col,i===Math.min(sumVal,5)-1)}</g></g>`;
@@ -893,7 +912,7 @@ function math(){
       const bSpec=(showBlocks&&(!q||solved))?renderNumberBlocks(v,q?'':'abc'[ti],q):null;
       const mystSpec=(showBlocks&&q&&!solved&&canFindBuild&&mysteryN>0)?renderNumberBlocks(mysteryN,'mys',false):null;
       const visualW=bSpec?bSpec.w:(mystSpec?mystSpec.w:0);
-      const w=Math.max(String(v).length*46+18,visualW+18,q?92:0);
+      const w=Math.max(String(v).length*46+22,visualW+38,q?92:0);
 
       if(q&&!solved){
         const interactive=showBlocks&&canFindBuild;
