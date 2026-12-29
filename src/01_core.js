@@ -66,22 +66,42 @@ const fx={
   whoosh(){hiss(0,.5,500,2600,.14)}
 };
 
-/* Pip's voice: the device's built-in speech, so instructions never need reading */
+/* Pip's voice: natural speech settings + smart voice picking + Grown-ups override */
 const synth=window.speechSynthesis; let voice=null,utter=null,sayId=0,primed=false;
-const findVoice=()=>{const v=(synth&&synth.getVoices()||[]).filter(v=>/^en/i.test(v.lang));
-  voice=v.find(x=>/Samantha|Ava|Zoe|Google US English/i.test(x.name))||v.find(x=>x.lang==='en-US')||v[0]||null};
+const voiceCfg=()=>Object.assign({name:'',rate:0.98,pitch:1.0,on:true},store.get('voice',{}));
+const saveVoiceCfg=c=>store.set('voice',c);
+const englishVoices=()=>(synth&&synth.getVoices()||[]).filter(v=>/^en/i.test(v.lang));
+const voiceScore=v=>{
+  const n=v.name||'';let sc=0;
+  if(/premium|natural|neural/i.test(n))sc+=100;
+  if(/enhanced/i.test(n))sc+=80;
+  if(/Ava|Zoe|Nicky|Allison|Samantha|Google US English|Karen|Moira|Tessa|Serena/i.test(n))sc+=40;
+  if(/en-US/i.test(v.lang))sc+=10;
+  // Avoid novelty/creepy macOS & iOS voices (Albert, Bad News, Bells, Boing, Bubbles, Zarvox, etc.)
+  if(/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Ralph|Junior|Kathy|Princess/i.test(n))sc-=200;
+  return sc;
+};
+const findVoice=()=>{
+  const v=englishVoices();if(!v.length){voice=null;return}
+  const cfg=voiceCfg();
+  if(cfg.name){const picked=v.find(x=>x.name===cfg.name);if(picked){voice=picked;return}}
+  voice=[...v].sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null;
+};
 if(synth){findVoice();if(synth.addEventListener)synth.addEventListener('voiceschanged',findVoice)}
 addEventListener('touchend',()=>{if(primed||!synth)return;primed=true;if(!synth.speaking&&!synth.pending){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}},{capture:true,passive:true});
 function hush(){sayId++;if(synth)synth.cancel();$$('.pip').forEach(p=>p.classList.remove('talk'))}
 // Speaks, and resolves when finished (or after a sensible time if there is no voice).
 function say(text,max=6000){
-  hush(); const id=sayId;
+  hush(); const id=sayId; const cfg=voiceCfg();
   return new Promise(ok=>{
     const min=Math.min(max,350+text.length*45);
-    if(!synth||S.muted){setTimeout(ok,min);return}
+    if(!synth||S.muted||!cfg.on){setTimeout(ok,min);return}
     let done=false;const end=()=>{if(done)return;done=true;if(id===sayId)$$('.pip').forEach(p=>p.classList.remove('talk'));ok()};
     setTimeout(()=>{ if(id!==sayId)return end();
-      utter=new SpeechSynthesisUtterance(text);utter.lang='en-US';if(voice)utter.voice=voice;utter.rate=.92;utter.pitch=1.2;
+      findVoice();
+      utter=new SpeechSynthesisUtterance(text);utter.lang=voice?.lang||'en-US';if(voice)utter.voice=voice;
+      utter.rate=Math.max(0.75,Math.min(1.25,+cfg.rate||0.98));
+      utter.pitch=Math.max(0.8,Math.min(1.25,+cfg.pitch||1.0));
       utter.onend=utter.onerror=end;$$('.pip').forEach(p=>p.classList.add('talk'));synth.speak(utter)},70);
     setTimeout(end,Math.max(min+500,Math.min(max,min*2.2)));
   });

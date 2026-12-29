@@ -21,11 +21,32 @@ function grown(){
 }
 function report(){
   const any=IDS.some(g=>D[g].n);
+  const cfg=voiceCfg();
+  const vs=[...englishVoices()].filter(v=>voiceScore(v)>-100).sort((a,b)=>voiceScore(b)-voiceScore(a));
+  const opts=vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${(cfg.name?cfg.name===v.name:voice?.name===v.name)?'selected':''}>${v.name} (${v.lang})</option>`).join('');
   app.innerHTML=`<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><h1>For grown-ups</h1></div></header><div class="scroll"><div class="folk">
+  <h2>Pip's voice</h2>
+  <p>Pick a voice you like on this device. Tip: on iPhone/iPad, download an <b>Enhanced</b> or <b>Premium</b> voice in <b>Settings → Accessibility → Spoken Content / Read &amp; Speak → Voices → English</b> for much warmer sound.</p>
+  <div class="vctrl">
+    <select id="vsel" aria-label="Voice">${opts||'<option value="">Device default</option>'}</select>
+    <button class="plain" id="vtest">Test voice</button>
+    <button class="plain ${cfg.on?'':'offb'}" id="vtoggle">${cfg.on?'Voice: On':'Voice: Off'}</button>
+  </div>
+  <div class="vsliders">
+    <label>Speed <span id="vrval">${Number(cfg.rate).toFixed(2)}</span><input id="vrate" type="range" min="0.80" max="1.15" step="0.02" value="${cfg.rate}"></label>
+    <label>Pitch <span id="vpval">${Number(cfg.pitch).toFixed(2)}</span><input id="vpitch" type="range" min="0.85" max="1.20" step="0.02" value="${cfg.pitch}"></label>
+  </div>
+  <h2>Progress</h2>
   <p>${any?'“First try” counts rounds solved with no mistakes and no hints. Around 70 to 85% means the level is a good stretch. Above that, try moving up.':'Nothing played yet. Once she plays, you will see how each game is going here.'} Plus and minus change the level straight away, and progress is saved only on this device.</p>
   ${IDS.map(g=>{const d=D[g],G=GAMES[g],hard=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);return `<div class="row"><div><b>${G.name}</b><small>${d.n?`${d.n} rounds, ${Math.round(d.ok/d.n*100)}% first try, ${d.hints} hint${d.hints===1?'':'s'}`:'Not played yet'}</small></div><div class="step"><button data-g="${g}" data-d="-1" aria-label="${G.name} level down">−</button><span>Level ${d.lv}</span><button data-g="${g}" data-d="1" aria-label="${G.name} level up">+</button></div><small style="grid-column:1/-1">${G.teach} <b style="font-size:15px">Away from the screen:</b> ${G.real}${hard.length?` <b style="font-size:15px">Worth practising:</b> ${hard.join(', ')}.`:''}</small></div>`}).join('')}
   <h2>Reset</h2><p><button class="plain" id="wipe">Erase all progress</button></p></div></div>`;
   tap($('.homeb'),()=>{fx.pop();home()});
+  const saveV=()=>{saveVoiceCfg(cfg);findVoice()};
+  $('#vsel').addEventListener('change',e=>{cfg.name=e.target.value;saveV();say(`Hi ${KID}! Let us play!`)});
+  $('#vtest').addEventListener('click',()=>{fx.pop();say(`Hi ${KID}! That was super sharp thinking! What do you want to play today?`)});
+  $('#vtoggle').addEventListener('click',e=>{cfg.on=!cfg.on;saveV();if(!cfg.on)hush();e.currentTarget.textContent=cfg.on?'Voice: On':'Voice: Off';e.currentTarget.classList.toggle('offb',!cfg.on)});
+  $('#vrate').addEventListener('input',e=>{cfg.rate=+e.target.value;$('#vrval').textContent=cfg.rate.toFixed(2);saveV()});
+  $('#vpitch').addEventListener('input',e=>{cfg.pitch=+e.target.value;$('#vpval').textContent=cfg.pitch.toFixed(2);saveV()});
   $$('.step button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g,d=D[g],l=Math.max(1,Math.min(GAMES[g].max,d.lv+ +b.dataset.d));if(l!==d.lv){d.lv=l;d.top=Math.max(d.top,l);d.st=0;save()}b.parentNode.children[1].textContent='Level '+l}));
   $('#wipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){for(const g of IDS)Object.assign(D[g],BLANK,{miss:{}});D.book={science:[],planets:[],shapes:[]};save();report()}else{b.dataset.sure=1;b.textContent='Tap again to erase everything'}});
 }

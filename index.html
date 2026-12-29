@@ -153,6 +153,12 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:2px solid #e6e3f2}.row b{font-size:18px}.row small{display:block;font-size:15px;color:#554e7d;font-weight:600}
 .step{display:flex;align-items:center;gap:8px}.step button{width:46px;height:46px;border-radius:14px;background:#ffc928;font-size:26px;font-weight:900}.step span{min-width:74px;text-align:center;font-weight:800}
 .plain{background:var(--ink);color:#fff;border-radius:16px;padding:14px 20px;font-size:16px}
+.plain.offb{background:#9a95b5}
+.vctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.vctrl select{flex:1 1 220px;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid #d7d2ec;background:#f8f7fd;color:var(--ink)}
+.vsliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 18px}
+.vsliders label{display:grid;gap:6px;font-size:15px;font-weight:800;background:#f8f7fd;padding:10px 14px;border-radius:14px}
+.vsliders input{width:100%;accent-color:#8a4fe0;touch-action:pan-x!important}
 .lockbox{margin:auto;text-align:center;display:grid;gap:16px;justify-items:center}.lockbox p{margin:0;font-size:26px}.keys9{display:grid;grid-template-columns:repeat(5,60px);gap:10px}.keys9 button{height:60px;border-radius:16px;background:#ffe27a;font-size:26px}
 
 #pipjump{position:fixed;bottom:-2%;width:min(32vmin,230px);z-index:45;pointer-events:none;animation:jump 2.6s ease-in-out forwards}
@@ -241,22 +247,42 @@ const fx={
   whoosh(){hiss(0,.5,500,2600,.14)}
 };
 
-/* Pip's voice: the device's built-in speech, so instructions never need reading */
+/* Pip's voice: natural speech settings + smart voice picking + Grown-ups override */
 const synth=window.speechSynthesis; let voice=null,utter=null,sayId=0,primed=false;
-const findVoice=()=>{const v=(synth&&synth.getVoices()||[]).filter(v=>/^en/i.test(v.lang));
-  voice=v.find(x=>/Samantha|Ava|Zoe|Google US English/i.test(x.name))||v.find(x=>x.lang==='en-US')||v[0]||null};
+const voiceCfg=()=>Object.assign({name:'',rate:0.98,pitch:1.0,on:true},store.get('voice',{}));
+const saveVoiceCfg=c=>store.set('voice',c);
+const englishVoices=()=>(synth&&synth.getVoices()||[]).filter(v=>/^en/i.test(v.lang));
+const voiceScore=v=>{
+  const n=v.name||'';let sc=0;
+  if(/premium|natural|neural/i.test(n))sc+=100;
+  if(/enhanced/i.test(n))sc+=80;
+  if(/Ava|Zoe|Nicky|Allison|Samantha|Google US English|Karen|Moira|Tessa|Serena/i.test(n))sc+=40;
+  if(/en-US/i.test(v.lang))sc+=10;
+  // Avoid novelty/creepy macOS & iOS voices (Albert, Bad News, Bells, Boing, Bubbles, Zarvox, etc.)
+  if(/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Ralph|Junior|Kathy|Princess/i.test(n))sc-=200;
+  return sc;
+};
+const findVoice=()=>{
+  const v=englishVoices();if(!v.length){voice=null;return}
+  const cfg=voiceCfg();
+  if(cfg.name){const picked=v.find(x=>x.name===cfg.name);if(picked){voice=picked;return}}
+  voice=[...v].sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null;
+};
 if(synth){findVoice();if(synth.addEventListener)synth.addEventListener('voiceschanged',findVoice)}
 addEventListener('touchend',()=>{if(primed||!synth)return;primed=true;if(!synth.speaking&&!synth.pending){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}},{capture:true,passive:true});
 function hush(){sayId++;if(synth)synth.cancel();$$('.pip').forEach(p=>p.classList.remove('talk'))}
 // Speaks, and resolves when finished (or after a sensible time if there is no voice).
 function say(text,max=6000){
-  hush(); const id=sayId;
+  hush(); const id=sayId; const cfg=voiceCfg();
   return new Promise(ok=>{
     const min=Math.min(max,350+text.length*45);
-    if(!synth||S.muted){setTimeout(ok,min);return}
+    if(!synth||S.muted||!cfg.on){setTimeout(ok,min);return}
     let done=false;const end=()=>{if(done)return;done=true;if(id===sayId)$$('.pip').forEach(p=>p.classList.remove('talk'));ok()};
     setTimeout(()=>{ if(id!==sayId)return end();
-      utter=new SpeechSynthesisUtterance(text);utter.lang='en-US';if(voice)utter.voice=voice;utter.rate=.92;utter.pitch=1.2;
+      findVoice();
+      utter=new SpeechSynthesisUtterance(text);utter.lang=voice?.lang||'en-US';if(voice)utter.voice=voice;
+      utter.rate=Math.max(0.75,Math.min(1.25,+cfg.rate||0.98));
+      utter.pitch=Math.max(0.8,Math.min(1.25,+cfg.pitch||1.0));
       utter.onend=utter.onerror=end;$$('.pip').forEach(p=>p.classList.add('talk'));synth.speak(utter)},70);
     setTimeout(end,Math.max(min+500,Math.min(max,min*2.2)));
   });
@@ -1458,11 +1484,32 @@ function grown(){
 }
 function report(){
   const any=IDS.some(g=>D[g].n);
+  const cfg=voiceCfg();
+  const vs=[...englishVoices()].filter(v=>voiceScore(v)>-100).sort((a,b)=>voiceScore(b)-voiceScore(a));
+  const opts=vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${(cfg.name?cfg.name===v.name:voice?.name===v.name)?'selected':''}>${v.name} (${v.lang})</option>`).join('');
   app.innerHTML=`<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><h1>For grown-ups</h1></div></header><div class="scroll"><div class="folk">
+  <h2>Pip's voice</h2>
+  <p>Pick a voice you like on this device. Tip: on iPhone/iPad, download an <b>Enhanced</b> or <b>Premium</b> voice in <b>Settings → Accessibility → Spoken Content / Read &amp; Speak → Voices → English</b> for much warmer sound.</p>
+  <div class="vctrl">
+    <select id="vsel" aria-label="Voice">${opts||'<option value="">Device default</option>'}</select>
+    <button class="plain" id="vtest">Test voice</button>
+    <button class="plain ${cfg.on?'':'offb'}" id="vtoggle">${cfg.on?'Voice: On':'Voice: Off'}</button>
+  </div>
+  <div class="vsliders">
+    <label>Speed <span id="vrval">${Number(cfg.rate).toFixed(2)}</span><input id="vrate" type="range" min="0.80" max="1.15" step="0.02" value="${cfg.rate}"></label>
+    <label>Pitch <span id="vpval">${Number(cfg.pitch).toFixed(2)}</span><input id="vpitch" type="range" min="0.85" max="1.20" step="0.02" value="${cfg.pitch}"></label>
+  </div>
+  <h2>Progress</h2>
   <p>${any?'“First try” counts rounds solved with no mistakes and no hints. Around 70 to 85% means the level is a good stretch. Above that, try moving up.':'Nothing played yet. Once she plays, you will see how each game is going here.'} Plus and minus change the level straight away, and progress is saved only on this device.</p>
   ${IDS.map(g=>{const d=D[g],G=GAMES[g],hard=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);return `<div class="row"><div><b>${G.name}</b><small>${d.n?`${d.n} rounds, ${Math.round(d.ok/d.n*100)}% first try, ${d.hints} hint${d.hints===1?'':'s'}`:'Not played yet'}</small></div><div class="step"><button data-g="${g}" data-d="-1" aria-label="${G.name} level down">−</button><span>Level ${d.lv}</span><button data-g="${g}" data-d="1" aria-label="${G.name} level up">+</button></div><small style="grid-column:1/-1">${G.teach} <b style="font-size:15px">Away from the screen:</b> ${G.real}${hard.length?` <b style="font-size:15px">Worth practising:</b> ${hard.join(', ')}.`:''}</small></div>`}).join('')}
   <h2>Reset</h2><p><button class="plain" id="wipe">Erase all progress</button></p></div></div>`;
   tap($('.homeb'),()=>{fx.pop();home()});
+  const saveV=()=>{saveVoiceCfg(cfg);findVoice()};
+  $('#vsel').addEventListener('change',e=>{cfg.name=e.target.value;saveV();say(`Hi ${KID}! Let us play!`)});
+  $('#vtest').addEventListener('click',()=>{fx.pop();say(`Hi ${KID}! That was super sharp thinking! What do you want to play today?`)});
+  $('#vtoggle').addEventListener('click',e=>{cfg.on=!cfg.on;saveV();if(!cfg.on)hush();e.currentTarget.textContent=cfg.on?'Voice: On':'Voice: Off';e.currentTarget.classList.toggle('offb',!cfg.on)});
+  $('#vrate').addEventListener('input',e=>{cfg.rate=+e.target.value;$('#vrval').textContent=cfg.rate.toFixed(2);saveV()});
+  $('#vpitch').addEventListener('input',e=>{cfg.pitch=+e.target.value;$('#vpval').textContent=cfg.pitch.toFixed(2);saveV()});
   $$('.step button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g,d=D[g],l=Math.max(1,Math.min(GAMES[g].max,d.lv+ +b.dataset.d));if(l!==d.lv){d.lv=l;d.top=Math.max(d.top,l);d.st=0;save()}b.parentNode.children[1].textContent='Level '+l}));
   $('#wipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){for(const g of IDS)Object.assign(D[g],BLANK,{miss:{}});D.book={science:[],planets:[],shapes:[]};save();report()}else{b.dataset.sure=1;b.textContent='Tap again to erase everything'}});
 }

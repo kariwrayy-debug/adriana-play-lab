@@ -136,6 +136,12 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:2px solid #e6e3f2}.row b{font-size:18px}.row small{display:block;font-size:15px;color:#554e7d;font-weight:600}
 .step{display:flex;align-items:center;gap:8px}.step button{width:46px;height:46px;border-radius:14px;background:#ffc928;font-size:26px;font-weight:900}.step span{min-width:74px;text-align:center;font-weight:800}
 .plain{background:var(--ink);color:#fff;border-radius:16px;padding:14px 20px;font-size:16px}
+.plain.offb{background:#9a95b5}
+.vctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.vctrl select{flex:1 1 220px;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid #d7d2ec;background:#f8f7fd;color:var(--ink)}
+.vsliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 18px}
+.vsliders label{display:grid;gap:6px;font-size:15px;font-weight:800;background:#f8f7fd;padding:10px 14px;border-radius:14px}
+.vsliders input{width:100%;accent-color:#8a4fe0;touch-action:pan-x!important}
 .lockbox{margin:auto;text-align:center;display:grid;gap:16px;justify-items:center}.lockbox p{margin:0;font-size:26px}.keys9{display:grid;grid-template-columns:repeat(5,60px);gap:10px}.keys9 button{height:60px;border-radius:16px;background:#ffe27a;font-size:26px}
 
 #pipjump{position:fixed;bottom:-2%;width:min(32vmin,230px);z-index:45;pointer-events:none;animation:jump 2.6s ease-in-out forwards}
