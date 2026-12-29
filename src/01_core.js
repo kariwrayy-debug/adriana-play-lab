@@ -66,10 +66,13 @@ const fx={
   whoosh(){hiss(0,.5,500,2600,.14)}
 };
 
-/* Pip's voice: natural speech settings + smart voice picking + Grown-ups override */
+/* Pip's voice: studio Aoede MP3 clips via Web Audio (offline-ready, silent-switch safe)
+   with optional browser speech fallback (OFF by default — zero creepy robot!). */
 const synth=window.speechSynthesis; let voice=null,utter=null,sayId=0,primed=false;
-const voiceCfg=()=>Object.assign({name:'',rate:0.98,pitch:1.0,on:true},store.get('voice',{}));
+let activeSrc=null;const clipCache=new Map();
+const voiceCfg=()=>Object.assign({name:'',rate:0.98,pitch:1.0,on:true,robot:false},store.get('voice',{}));
 const saveVoiceCfg=c=>store.set('voice',c);
+const normPhrase=t=>String(t||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
 const englishVoices=()=>(synth&&synth.getVoices()||[]).filter(v=>/^en/i.test(v.lang));
 const voiceScore=v=>{
   const n=v.name||'';let sc=0;
@@ -77,7 +80,6 @@ const voiceScore=v=>{
   if(/enhanced/i.test(n))sc+=80;
   if(/Ava|Zoe|Nicky|Allison|Samantha|Google US English|Karen|Moira|Tessa|Serena/i.test(n))sc+=40;
   if(/en-US/i.test(v.lang))sc+=10;
-  // Avoid novelty/creepy macOS & iOS voices (Albert, Bad News, Bells, Boing, Bubbles, Zarvox, etc.)
   if(/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Ralph|Junior|Kathy|Princess/i.test(n))sc-=200;
   return sc;
 };
@@ -89,13 +91,68 @@ const findVoice=()=>{
 };
 if(synth){findVoice();if(synth.addEventListener)synth.addEventListener('voiceschanged',findVoice)}
 addEventListener('touchend',()=>{if(primed||!synth)return;primed=true;if(!synth.speaking&&!synth.pending){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}},{capture:true,passive:true});
-function hush(){sayId++;if(synth)synth.cancel();$$('.pip').forEach(p=>p.classList.remove('talk'))}
-// Speaks, and resolves when finished (or after a sensible time if there is no voice).
+
+function hush(){
+  sayId++;
+  if(activeSrc){try{activeSrc.stop()}catch(_){}activeSrc=null}
+  if(synth)synth.cancel();
+  $$('.pip').forEach(p=>p.classList.remove('talk'));
+}
+
+// Find exact clip or matching sentence clips inside a multi-sentence phrase
+function findStudioClips(text){
+  if(typeof VOICE_MAP==='undefined'||!VOICE_MAP)return [];
+  const exact=VOICE_MAP[normPhrase(text)];
+  if(exact)return [exact];
+  const parts=String(text||'').match(/[^.!?]+[.!?]*/g)||[];
+  const hits=[];
+  for(const part of parts){
+    const k=normPhrase(part);
+    if(k&&VOICE_MAP[k])hits.push(VOICE_MAP[k]);
+  }
+  return hits;
+}
+
+async function decodeClip(url){
+  if(clipCache.has(url))return clipCache.get(url);
+  wake();if(!AC)return null;
+  const p=fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?AC.decodeAudioData(b):null).catch(()=>{clipCache.delete(url);return null});
+  clipCache.set(url,p);return p;
+}
+
+function playOneClip(url,id){
+  return new Promise(async ok=>{
+    const buf=await decodeClip(url);
+    if(!buf||id!==sayId||S.muted||!AC){ok(false);return}
+    try{
+      if(AC.state!=='running')await AC.resume().catch(()=>{});
+      if(id!==sayId){ok(false);return}
+      const src=AC.createBufferSource();
+      src.buffer=buf;src.connect(master||AC.destination);
+      activeSrc=src;
+      src.onended=()=>{if(activeSrc===src)activeSrc=null;ok(true)};
+      src.start(0);
+    }catch(_){ok(false)}
+  });
+}
+
+// Speaks via studio Aoede MP3 clips first; falls back to device voice only if enabled in Grown-ups.
 function say(text,max=6000){
   hush(); const id=sayId; const cfg=voiceCfg();
-  return new Promise(ok=>{
+  return new Promise(async ok=>{
     const min=Math.min(max,350+text.length*45);
-    if(!synth||S.muted||!cfg.on){setTimeout(ok,min);return}
+    if(S.muted||!cfg.on){setTimeout(ok,Math.min(min,1400));return}
+    const clips=findStudioClips(text);
+    if(clips.length){
+      $$('.pip').forEach(p=>p.classList.add('talk'));
+      for(const url of clips){
+        if(id!==sayId)break;
+        await playOneClip(url,id);
+      }
+      if(id===sayId)$$('.pip').forEach(p=>p.classList.remove('talk'));
+      ok();return;
+    }
+    if(!cfg.robot||!synth){setTimeout(ok,Math.min(min,1500));return}
     let done=false;const end=()=>{if(done)return;done=true;if(id===sayId)$$('.pip').forEach(p=>p.classList.remove('talk'));ok()};
     setTimeout(()=>{ if(id!==sayId)return end();
       findVoice();

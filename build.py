@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
 JS_MODULES = [
+    "00_voice_map.js",
     "01_core.js",
     "02_art.js",
     "03_app_shell.js",

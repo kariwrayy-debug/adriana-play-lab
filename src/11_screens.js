@@ -26,15 +26,19 @@ function report(){
   const opts=vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${(cfg.name?cfg.name===v.name:voice?.name===v.name)?'selected':''}>${v.name} (${v.lang})</option>`).join('');
   app.innerHTML=`<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><h1>For grown-ups</h1></div></header><div class="scroll"><div class="folk">
   <h2>Pip's voice</h2>
-  <p>Pick a voice you like on this device. Tip: on iPhone/iPad, download an <b>Enhanced</b> or <b>Premium</b> voice in <b>Settings → Accessibility → Spoken Content / Read &amp; Speak → Voices → English</b> for much warmer sound.</p>
+  <p><b>Studio voice active: ${typeof PIP_VOICE_NAME!=='undefined'?PIP_VOICE_NAME:'Aoede'}</b> (real recorded clips stored offline in this app — no robotic browser speech!).</p>
   <div class="vctrl">
-    <select id="vsel" aria-label="Voice">${opts||'<option value="">Device default</option>'}</select>
-    <button class="plain" id="vtest">Test voice</button>
+    <button class="plain" id="vtest">Test Pip's voice</button>
     <button class="plain ${cfg.on?'':'offb'}" id="vtoggle">${cfg.on?'Voice: On':'Voice: Off'}</button>
+    <button class="plain ${cfg.robot?'':'offb'}" id="vrobot">${cfg.robot?'Device fallback: On':'Device fallback: Off'}</button>
   </div>
-  <div class="vsliders">
-    <label>Speed <span id="vrval">${Number(cfg.rate).toFixed(2)}</span><input id="vrate" type="range" min="0.80" max="1.15" step="0.02" value="${cfg.rate}"></label>
-    <label>Pitch <span id="vpval">${Number(cfg.pitch).toFixed(2)}</span><input id="vpitch" type="range" min="0.85" max="1.20" step="0.02" value="${cfg.pitch}"></label>
+  <small style="display:block;color:#554e7d;margin-bottom:14px">With <b>Device fallback Off</b>, Pip only speaks the warm studio clips (never the robotic device voice). Turn it on if you want unrecorded dynamic questions read aloud.</small>
+  <div id="vfallback" style="display:${cfg.robot?'block':'none'}">
+    <div class="vctrl"><select id="vsel" aria-label="Voice">${opts||'<option value="">Device default</option>'}</select></div>
+    <div class="vsliders">
+      <label>Speed <span id="vrval">${Number(cfg.rate).toFixed(2)}</span><input id="vrate" type="range" min="0.80" max="1.15" step="0.02" value="${cfg.rate}"></label>
+      <label>Pitch <span id="vpval">${Number(cfg.pitch).toFixed(2)}</span><input id="vpitch" type="range" min="0.85" max="1.20" step="0.02" value="${cfg.pitch}"></label>
+    </div>
   </div>
   <h2>Progress</h2>
   <p>${any?'“First try” counts rounds solved with no mistakes and no hints. Around 70 to 85% means the level is a good stretch. Above that, try moving up.':'Nothing played yet. Once she plays, you will see how each game is going here.'} Plus and minus change the level straight away, and progress is saved only on this device.</p>
@@ -45,6 +49,7 @@ function report(){
   $('#vsel').addEventListener('change',e=>{cfg.name=e.target.value;saveV();say(`Hi ${KID}! Let us play!`)});
   $('#vtest').addEventListener('click',()=>{fx.pop();say(`Hi ${KID}! That was super sharp thinking! What do you want to play today?`)});
   $('#vtoggle').addEventListener('click',e=>{cfg.on=!cfg.on;saveV();if(!cfg.on)hush();e.currentTarget.textContent=cfg.on?'Voice: On':'Voice: Off';e.currentTarget.classList.toggle('offb',!cfg.on)});
+  $('#vrobot').addEventListener('click',e=>{cfg.robot=!cfg.robot;saveV();e.currentTarget.textContent=cfg.robot?'Device fallback: On':'Device fallback: Off';e.currentTarget.classList.toggle('offb',!cfg.robot);$('#vfallback').style.display=cfg.robot?'block':'none'});
   $('#vrate').addEventListener('input',e=>{cfg.rate=+e.target.value;$('#vrval').textContent=cfg.rate.toFixed(2);saveV()});
   $('#vpitch').addEventListener('input',e=>{cfg.pitch=+e.target.value;$('#vpval').textContent=cfg.pitch.toFixed(2);saveV()});
   $$('.step button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g,d=D[g],l=Math.max(1,Math.min(GAMES[g].max,d.lv+ +b.dataset.d));if(l!==d.lv){d.lv=l;d.top=Math.max(d.top,l);d.st=0;save()}b.parentNode.children[1].textContent='Level '+l}));
