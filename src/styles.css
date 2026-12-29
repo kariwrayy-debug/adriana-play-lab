@@ -52,9 +52,6 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 [data-b].hop>g,.cellp.hop{animation:hop .45s}@keyframes hop{40%{transform:translateY(-14px) scale(1.08,1.12)}75%{transform:scale(1.08,.9)}}
 .leave>g{animation:leave .6s forwards}@keyframes leave{to{transform:translate(60px,-60px) rotate(40deg) scale(.6);opacity:0}}
 .math-stage{overflow:hidden}
-.math-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:5}
-.math-pill{width:46px;height:38px;border-radius:14px;background:#f1eefb;box-shadow:0 3px 0 rgba(42,35,80,.15);display:grid;place-items:center;transition:transform .1s,background .2s}
-.math-pill svg{width:28px;height:22px}.math-pill.on{background:#ffe27a;box-shadow:0 3px 0 #c98a00}
 .math-badge{position:absolute;top:12px;left:12px;background:#fff3cf;color:var(--ink);border:3px solid #ffc928;border-radius:99px;padding:5px 12px;font-size:clamp(14px,2.8vmin,19px);font-weight:900;z-index:5;pointer-events:none}
 .math-op{cursor:pointer}.math-q{cursor:pointer}
 .m-dance{animation:dance .48s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}

@@ -69,9 +69,6 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 [data-b].hop>g,.cellp.hop{animation:hop .45s}@keyframes hop{40%{transform:translateY(-14px) scale(1.08,1.12)}75%{transform:scale(1.08,.9)}}
 .leave>g{animation:leave .6s forwards}@keyframes leave{to{transform:translate(60px,-60px) rotate(40deg) scale(.6);opacity:0}}
 .math-stage{overflow:hidden}
-.math-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:5}
-.math-pill{width:46px;height:38px;border-radius:14px;background:#f1eefb;box-shadow:0 3px 0 rgba(42,35,80,.15);display:grid;place-items:center;transition:transform .1s,background .2s}
-.math-pill svg{width:28px;height:22px}.math-pill.on{background:#ffe27a;box-shadow:0 3px 0 #c98a00}
 .math-badge{position:absolute;top:12px;left:12px;background:#fff3cf;color:var(--ink);border:3px solid #ffc928;border-radius:99px;padding:5px 12px;font-size:clamp(14px,2.8vmin,19px);font-weight:900;z-index:5;pointer-events:none}
 .math-op{cursor:pointer}.math-q{cursor:pointer}
 .m-dance{animation:dance .48s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
@@ -652,9 +649,9 @@ const strike=()=>{const w=$$('.ans').filter(b=>b.dataset.ok!=='1'&&!b.dataset.of
 const narrow=()=>innerWidth<=620&&innerHeight>innerWidth, wide=()=>innerWidth>innerHeight&&innerHeight<=560;
 /* =====================================================================
    1. Math blocks: twelve levels of adding and taking away
-   Hands-on edition: tap to count, pop away to subtract, tap "?" to grow
-   mystery blocks, toggle between Block Friends & Ten-Frames, and bundle
-   big numbers (>=20) into glowing Ten-Bars + Ones!
+   One clean, 4yo-friendly Block Friends view: tap to count, pop away to
+   subtract, tap "+" to snap together, tap "?" to grow mystery blocks,
+   and bundle big numbers (>=20) into glowing Ten-Bars + Ones!
    ===================================================================== */
 const MATH=[ // make() returns [terms, answer, optionalTotal]. null marks the missing number.
  {show:1,make(){const r=int(5,10),b=int(1,r-1);return[[r-b,'+',b],r]}},
@@ -670,7 +667,7 @@ const MATH=[ // make() returns [terms, answer, optionalTotal]. null marks the mi
  {make(){const a=int(4,10),b=int(2,8),c=int(1,Math.min(9,a+b-1));return[[a,'+',b,'−',c],a+b-c]}},
  {make(){const t=int(2,8)*10;if(Math.random()<.5){const u=int(1,5),v=int(2,9-u);return[[t+u,'+',v],t+u+v]}const u=int(4,9),v=int(2,u-1);return[[t+u,'−',v],t+u-v]}}
 ];
-let lastSum='',mathMode=store.get('mathMode','blocks');
+let lastSum='';
 
 function mathOpts(r,n){
   const step=r>=20&&r%10===0?[10,-10,1,-1,20]:r>20?[1,-1,10,-10,2]:[1,-1,2,-2,3,-3];
@@ -712,36 +709,6 @@ function placeTower(n,tag='',pop=false){
   return{svg:s,w:Math.max(40,x)};
 }
 
-// Draws a 10-frame (two rows of 5 gems) for crystal-clear subitizing ("5 and 2 more = 7").
-function tenFrame(n,{tag='',color='#ff4f8b',maxSlots=10,pop=false,ghost=false,gone=0}={}){
-  const frames=Math.max(1,Math.ceil(Math.max(n,1)/10)),fw=140,fh=62,fgap=10;
-  const cols=frames<=2?frames:2,rows=Math.ceil(frames/2);
-  const keep=Math.max(0,n-gone);
-  let s='';
-  for(let f=0;f<frames;f++){
-    const fx0=(f%cols)*(fw+fgap),fy0=-(rows-Math.floor(f/cols))*(fh+fgap)+fgap;
-    s+=`<rect x="${fx0}" y="${fy0}" width="${fw}" height="${fh}" rx="12" fill="#f7f4ff" stroke="#c9c0ea" stroke-width="3"/>`;
-    for(let k=1;k<5;k++)s+=`<line x1="${fx0+k*(fw/5)}" y1="${fy0+3}" x2="${fx0+k*(fw/5)}" y2="${fy0+fh-3}" stroke="#dfd8f5" stroke-width="2"/>`;
-    s+=`<line x1="${fx0+3}" y1="${fy0+fh/2}" x2="${fx0+fw-3}" y2="${fy0+fh/2}" stroke="#dfd8f5" stroke-width="2"/>`;
-    for(let j=0;j<10;j++){
-      const idx=f*10+j;if(idx>=n&&idx>=maxSlots)continue;
-      const cx0=fx0+(j%5+0.5)*(fw/5),cy0=fy0+(Math.floor(j/5)+0.5)*(fh/2);
-      if(idx<keep){
-        const id=tag?`data-b="${tag}${idx}"`:'';
-        s+=`<g ${id} class="${pop?'popin':''}" ${pop?`style="animation-delay:${idx*55}ms"`:''}><g>
-          <circle cx="${cx0}" cy="${cy0}" r="11" fill="${ghost?'#ffc928':color}" stroke="#fff" stroke-width="2"/>
-          <circle cx="${cx0-3}" cy="${cy0-3.5}" r="3.2" fill="#fff" opacity=".65"/>
-        </g></g>`;
-      }else if(idx<n){
-        s+=`<circle cx="${cx0}" cy="${cy0}" r="10" fill="${color}" fill-opacity=".12" stroke="${color}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="4 3"/>`;
-      }else if(ghost){
-        s+=`<circle cx="${cx0}" cy="${cy0}" r="9" fill="none" stroke="#c9c0ea" stroke-width="2" stroke-dasharray="4 4"/>`;
-      }
-    }
-  }
-  return{svg:s,w:cols*fw+(cols-1)*fgap,h:rows*fh+(rows-1)*fgap};
-}
-
 // Mini card art for the answer tray
 function mathCardArt(c,mini,useBig){
   if(!mini)return svg('0 0 120 100',`<text x="60" y="76" font-size="78" fill="${INK}">${c}</text>`);
@@ -749,11 +716,6 @@ function mathCardArt(c,mini,useBig){
     const pt=placeTower(c);
     const sc=Math.min(.72,102/pt.w,66/114);
     return svg('0 0 120 146',`<text x="60" y="52" font-size="58" fill="${INK}">${c}</text><g transform="translate(${60-pt.w*sc/2} 142) scale(${sc})">${pt.svg}</g>`);
-  }
-  if(mathMode==='frame'&&c<=20){
-    const tf=tenFrame(c,{color:BC[(c-1)%10+1]});
-    const sc=Math.min(.68,106/tf.w,68/tf.h);
-    return svg('0 0 120 146',`<text x="60" y="52" font-size="58" fill="${INK}">${c}</text><g transform="translate(${60-tf.w*sc/2} 140) scale(${sc})">${tf.svg}</g>`);
   }
   const k=Math.min(.62,78/(U*Math.min(5,c)),104/(U*cols(c)));
   return svg('0 0 120 146',`<text x="60" y="54" font-size="60" fill="${INK}">${c}</text><g transform="translate(${60-cols(c)*U*k/2} 144) scale(${k})">${tower(c,{limbs:false})}</g>`);
@@ -765,7 +727,7 @@ function math(){
   do{[terms,r,total]=M.make();key=terms.map(t=>t===null?'?':t).join(' ')+(total?' = '+total:'')}while(key===lastSum);
   lastSum=key;
 
-  const minus=terms.includes('−'),hasAdd=terms.includes('+');
+  const minus=terms.includes('−');
   const nums=terms.filter(t=>typeof t==='number');
   const biggest=Math.max(...nums,r,total||0);
   const useBig=biggest>20;
@@ -789,56 +751,26 @@ function math(){
     $$('.ans').forEach(b=>tap(b,()=>choose(b)));
   }
 
-  function renderTools(){
-    $('.math-tools')?.remove();
-    if(useBig)return; // big numbers always show crisp Ten-Bars + Ones
-    const bar=document.createElement('div');
-    bar.className='math-tools';
-    if(blocks){
-      bar.innerHTML=`
-        <button class="math-pill ${mathMode==='blocks'?'on':''}" data-m="blocks" aria-label="Block friends">
-          ${svg('0 0 28 28','<rect x="3" y="13" width="10" height="12" rx="3" fill="#ff8a1f"/><rect x="15" y="5" width="10" height="20" rx="3" fill="#2f8bff"/>')}
-        </button>
-        <button class="math-pill ${mathMode==='frame'?'on':''}" data-m="frame" aria-label="Ten frame">
-          ${svg('0 0 32 22','<rect x="2" y="2" width="28" height="18" rx="4" fill="#fff" stroke="#8a4fe0" stroke-width="2.5"/><circle cx="9" cy="8" r="2.6" fill="#ff4f8b"/><circle cx="16" cy="8" r="2.6" fill="#ff4f8b"/><circle cx="23" cy="8" r="2.6" fill="#ff4f8b"/><circle cx="9" cy="14.5" r="2.6" fill="#17b3c4"/><circle cx="16" cy="14.5" r="2.6" fill="#17b3c4"/>')}
-        </button>`;
-      $$('.math-pill',bar).forEach(btn=>tap(btn,()=>{
-        if(over)return;
-        mathMode=btn.dataset.m;store.set('mathMode',mathMode);
-        fx.pop();seen=[];poppedCount=0;combined=false;
-        draw(blocks,over);
-        say(mathMode==='frame'?'Ten frame!':'Blocks!');
-      }));
-      stage.append(bar);
-    }
-  }
-
   function statusBanner(){
     let txt='';
     if(over)return '';
     if(blocks&&canSubPop&&poppedCount>0)txt=`${poppedCount} / ${subTarget} popped`;
-    else if(blocks&&canCombine&&combined)txt=`All together!`;
-    else if(blocks&&canFindBuild&&mysteryN>0)txt=`+${mysteryN} block${mysteryN===1?'':'s'}`;
+    else if(blocks&&canCombine&&combined)txt='All together!';
+    else if(blocks&&canFindBuild&&mysteryN>0)txt=`${minus?'−':'+'}${mysteryN} block${mysteryN===1?'':'s'}`;
     return txt?`<div class="math-badge popin">${txt}</div>`:'';
   }
 
-  function renderNumberBlocks(v,tag,pop,color){
+  function renderNumberBlocks(v,tag,pop){
     if(useBig){
       const pt=placeTower(v,tag,pop);
       return{svg:pt.svg,w:pt.w,h:116};
-    }
-    if(mathMode==='frame'){
-      const tf=tenFrame(v,{tag,color,pop,gone:tag==='a'?poppedCount:0});
-      const sc=Math.min(1,165/tf.w);
-      return{svg:`<g transform="scale(${sc})">${tf.svg}</g>`,w:tf.w*sc,h:tf.h*sc};
     }
     return{svg:tower(v,{tag,pop,gone:tag==='a'?poppedCount:0}),w:cols(v)*U,h:Math.max(3,Math.min(5,v))*U};
   }
 
   function draw(showBlocks,solved=false){
     const seq=[...terms,'=',total||'#'];
-    // Combined visual mode for simple a + b
-    const maxBlockH=showBlocks?(useBig?122:(mathMode==='frame'?96:Math.max(3,Math.min(5,biggest))*U+26)):0;
+    const maxBlockH=showBlocks?(useBig?122:Math.max(3,Math.min(5,biggest))*U+26):0;
     const H0=maxBlockH;
     let x=14,s='',ti=0;
     const num=(t,cx,col=INK)=>`<text x="${cx}" y="${H0+70}" font-size="74" fill="${col}">${t}</text>`;
@@ -848,49 +780,32 @@ function math(){
       const sumVal=nums[0]+nums[1];
       const w=Math.max(cols(sumVal)*U+60,260);
       const colA=BC[(nums[0]-1)%10+1],colB=BC[(nums[1]-1)%10+1];
-      let grp='';
-      if(mathMode==='frame'){
-        const tf=tenFrame(sumVal,{tag:'m',color:colA});
-        const sc=Math.min(1.08,230/tf.w);
-        // Recolor the added dots to colB so she still sees both parts!
-        let inner=tf.svg;
-        grp=`<g transform="translate(${(w-tf.w*sc)/2} ${H0-8}) scale(${sc})">${inner}</g>`;
-        // Overlay second color badges cleanly
-        for(let j=nums[0];j<sumVal;j++){
-          const f=Math.floor(j/10),jj=j%10,frames=Math.max(1,Math.ceil(sumVal/10)),fcols=frames<=2?frames:2,frows=Math.ceil(frames/2);
-          const fx0=(f%fcols)*150,fy0=-(frows-Math.floor(f/fcols))*72+10;
-          const cx0=fx0+(jj%5+0.5)*28,cy0=fy0+(Math.floor(jj/5)+0.5)*31;
-          grp+=`<g transform="translate(${(w-tf.w*sc)/2} ${H0-8}) scale(${sc})"><circle cx="${cx0}" cy="${cy0}" r="11" fill="${colB}" stroke="#fff" stroke-width="2"/></g>`;
-        }
-      }else{
-        let cells='';
-        const tw=cols(sumVal)*U;
-        if(sumVal===10)cells+=`<rect x="${-8}" y="${-5*U-8}" width="${tw+16}" height="${5*U+16}" rx="18" fill="#ffe27a" opacity=".45" stroke="#ffb01f" stroke-width="4"/>`;
-        for(let i=0;i<sumVal;i++){
-          const[bx,by]=pos(i),col=i<nums[0]?colA:colB;
-          cells+=`<g data-b="m${i}" class="popin" style="animation-delay:${i>=nums[0]?(i-nums[0])*45:0}ms"><g>${cell(bx,by,col,i===Math.min(sumVal,5)-1)}</g></g>`;
-        }
-        grp=`<g transform="translate(${(w-tw)/2} ${H0-10})">${cells}</g>`;
+      const tw=cols(sumVal)*U;
+      let cells='';
+      if(sumVal===10)cells+=`<rect x="${-8}" y="${-5*U-8}" width="${tw+16}" height="${5*U+16}" rx="18" fill="#ffe27a" opacity=".45" stroke="#ffb01f" stroke-width="4"/>`;
+      for(let i=0;i<sumVal;i++){
+        const[bx,by]=pos(i),col=i<nums[0]?colA:colB;
+        cells+=`<g data-b="m${i}" class="popin" style="animation-delay:${i>=nums[0]?(i-nums[0])*45:0}ms"><g>${cell(bx,by,col,i===Math.min(sumVal,5)-1)}</g></g>`;
       }
-      const eqText=`${nums[0]} + ${nums[1]} = ?`;
-      s=grp+`<text x="${w/2}" y="${H0+70}" font-size="68" fill="${INK}">${eqText}</text>`;
+      const grp=`<g transform="translate(${(w-tw)/2} ${H0-10})">${cells}</g>`;
+      s=grp+`<text x="${w/2}" y="${H0+70}" font-size="68" fill="${INK}">${nums[0]} + ${nums[1]} = ?</text>`;
       stage.innerHTML=svg(`0 -14 ${w} ${H0+98}`,s,'class="full"')+statusBanner();
-      renderTools();
       $$('.stage [data-b]').forEach(e=>e.addEventListener('pointerdown',()=>touch(e)));
       return;
     }
 
     for(const t of seq){
       if(t==='+'||t==='−'||t==='='){
-        const cls=(t==='+'&&canCombine&&showBlocks&&!solved)?' class="spot math-op" data-op="combine"':'';
-        const opBg=(t==='+'&&canCombine&&showBlocks&&!solved)?`<circle cx="${x+24}" cy="${H0+44}" r="30" fill="#fff3cf" stroke="#ffc928" stroke-width="4"/>`:'';
-        s+=`<g${cls}>${opBg}${num(t,x+24,t==='+'&&canCombine&&showBlocks&&!solved?'#e89a00':INK)}</g>`;
+        const isComb=t==='+'&&canCombine&&showBlocks&&!solved;
+        const cls=isComb?' class="spot math-op" data-op="combine"':'';
+        const opBg=isComb?`<circle cx="${x+24}" cy="${H0+44}" r="30" fill="#fff3cf" stroke="#ffc928" stroke-width="4"/>`:'';
+        s+=`<g${cls}>${opBg}${num(t,x+24,isComb?'#e89a00':INK)}</g>`;
         x+=58;continue;
       }
       const q=t===null||t==='#';
       const v=q?r:t;
-      const bSpec=(showBlocks&&(!q||solved))?renderNumberBlocks(v,q?'':'abc'[ti],q,BC[(v-1)%10+1]):null;
-      const mystSpec=(showBlocks&&q&&!solved&&canFindBuild&&mysteryN>0)?renderNumberBlocks(mysteryN,'mys',false,'#2fb457'):null;
+      const bSpec=(showBlocks&&(!q||solved))?renderNumberBlocks(v,q?'':'abc'[ti],q):null;
+      const mystSpec=(showBlocks&&q&&!solved&&canFindBuild&&mysteryN>0)?renderNumberBlocks(mysteryN,'mys',false):null;
       const visualW=bSpec?bSpec.w:(mystSpec?mystSpec.w:0);
       const w=Math.max(String(v).length*46+18,visualW+18,q?92:0);
 
@@ -919,14 +834,12 @@ function math(){
     }
 
     stage.innerHTML=svg(`-6 ${showBlocks?-14:0} ${x+12} ${H0+104}`,s,'class="full"')+statusBanner();
-    renderTools();
 
     // Wire interactive blocks & operators
     $$('.stage [data-b]').forEach(e=>e.addEventListener('pointerdown',ev=>{
       ev.stopPropagation();
       if(over)return;
       const btag=e.dataset.b;
-      // On simple subtraction, tapping a block in the 1st tower or 2nd tower pops one away!
       if(canSubPop&&btag[0]==='b'&&poppedCount<subTarget){popOne();return}
       if(canSubPop&&btag[0]==='a'&&poppedCount<subTarget&&+btag.slice(1)>=nums[0]-subTarget){popOne();return}
       touch(e);
@@ -978,11 +891,7 @@ function math(){
     $('.n',e)?.remove();
     const isTen=e.dataset.val==='10';
     const t=document.createElementNS('http://www.w3.org/2000/svg','g');t.setAttribute('class','n');
-    if(mathMode==='frame'&&!useBig){
-      const c=$('circle',e);if(!c)return;
-      const cx0=+c.getAttribute('cx'),cy0=+c.getAttribute('cy');
-      t.innerHTML=`<circle cx="${cx0}" cy="${cy0}" r="11" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="${cx0}" y="${cy0+5}" font-size="13" fill="${INK}">${label}</text>`;
-    }else if(useBig){
+    if(useBig){
       const rect=$('rect',e);if(!rect)return;
       const rx=+rect.getAttribute('x'),ry=+rect.getAttribute('y'),rw=+rect.getAttribute('width');
       t.innerHTML=`<circle cx="${rx+rw/2}" cy="${ry+(isTen?14:12)}" r="11" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="${rx+rw/2}" y="${ry+(isTen?18:16)}" font-size="${label>=10?10:12}" fill="${INK}">${label}</text>`;
