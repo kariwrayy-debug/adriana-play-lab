@@ -6,7 +6,7 @@ const smile=(x,y,k=1,shut=false,ink=INK)=>`<g transform="translate(${x} ${y}) sc
   ?`<path d="M-17-3q5 6 10 0M7-3q5 6 10 0" stroke="${ink}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
   :`<circle cx="-10" cy="-3" r="7" fill="#fff"/><circle cx="10" cy="-3" r="7" fill="#fff"/><circle cx="-9" cy="-2.5" r="4" fill="${ink}"/><circle cx="9" cy="-2.5" r="4" fill="${ink}"/><circle cx="-7.6" cy="-4.2" r="1.4" fill="#fff"/><circle cx="10.4" cy="-4.2" r="1.4" fill="#fff"/>`}
   <path d="M-6 8q6 6 12 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>`;
-const pip=(up)=>svg('0 0 120 120',`
+const pipArt=(up)=>`
   <path d="M46 104v10M74 104v10" stroke="#f0862a" stroke-width="7" stroke-linecap="round"/>
   <path d="${up?'M22 66Q0 40 8 22Q26 34 34 56':'M18 60Q4 76 14 92Q28 86 32 72'}" fill="#f5b21a"/><path d="${up?'M98 66Q120 40 112 22Q94 34 86 56':'M102 60Q116 76 106 92Q92 86 88 72'}" fill="#f5b21a"/>
   <path d="M54 22q-6-14 4-16q0 6 4 8q4-9 11-5q-6 5-7 13z" fill="#f5b21a"/>
@@ -15,7 +15,8 @@ const pip=(up)=>svg('0 0 120 120',`
   <circle cx="42" cy="54" r="17" fill="#d6f6ff" stroke="#17b3c4" stroke-width="6"/><circle cx="78" cy="54" r="17" fill="#d6f6ff" stroke="#17b3c4" stroke-width="6"/>
   <circle cx="44" cy="55" r="7.5" fill="${INK}"/><circle cx="76" cy="55" r="7.5" fill="${INK}"/><circle cx="46.500" cy="52" r="2.6" fill="#fff"/><circle cx="78.500" cy="52" r="2.6" fill="#fff"/>
   ${up?'<path d="M48 74h24l-12 18z" fill="#c4501c"/>':''}<path d="M48 74q12-9 24 0l-12 ${up?3:11}z" fill="#f0862a"/>
-  <circle cx="28" cy="78" r="6" fill="#ff9d76"/><circle cx="92" cy="78" r="6" fill="#ff9d76"/>`);
+  <circle cx="28" cy="78" r="6" fill="#ff9d76"/><circle cx="92" cy="78" r="6" fill="#ff9d76"/>`;
+const pip=(up)=>svg('0 0 120 120',pipArt(up));
 const starSvg=(on)=>svg('0 0 40 40',`<path d="M20 5l4.600 9.400 10.400 1.400-7.600 7.200 1.900 10.300-9.300-5-9.300 5 1.900-10.300-7.600-7.200 10.400-1.400z" fill="${on?'#fff':'none'}" stroke="${on?'#fff':'rgba(42,35,80,.35)'}" stroke-width="4" stroke-linejoin="round"/>${on?`<path d="M20 5l4.600 9.400 10.400 1.400-7.600 7.200 1.900 10.300-9.300-5-9.300 5 1.900-10.300-7.600-7.200 10.400-1.400z" fill="#ff4f8b"/>`:''}`,on?'class="on"':'');
 const ICON={
   home:svg('0 0 60 60','<path d="M8 30L30 9l22 21" fill="none" stroke="#ff4b3e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 31v22h32V31L30 16z" fill="#ffc928"/><rect x="24" y="36" width="12" height="17" rx="3" fill="#2a2350"/>'),

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adriana-play-lab-v10';
+const CACHE_NAME = 'adriana-play-lab-v11';
 const SHELL_ASSETS = [
   './',
   './index.html',
