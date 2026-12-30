@@ -127,10 +127,7 @@ const HUBS={
         go:()=>jigsawStart('space')},
       {label:'Princess Kingdom',bg:'#f3e6ff',
         art:svg('0 0 300 300',JIGSAW_SCENES.find(s=>s.id==='castle').art),
-        go:()=>jigsawStart('kingdom')},
-      {label:'Surprise Mix',bg:'#fff4cf',
-        art:svg('0 0 300 300',`<g transform="translate(4 4) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='unicorn').art}</g><g transform="translate(152 4) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='saturn').art}</g><g transform="translate(4 152) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='mermaid').art}</g><g transform="translate(152 152) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='castle').art}</g>`),
-        go:()=>jigsawStart('mix')}
+        go:()=>jigsawStart('kingdom')}
     ],'Pick a puzzle theme!');
   },
 

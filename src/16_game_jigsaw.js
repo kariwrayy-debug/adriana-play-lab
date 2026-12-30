@@ -182,8 +182,7 @@ const JIGSAW_SCENES=[
 const JIGSAW_BUCKETS={
   animals:['axolotl','unicorn','cat','whale','turtle','butterfly','swan','elephant','dragon','mermaid'],
   space:['moon','saturn','planets','blastoff'],
-  kingdom:['castle','princess','carriage','crown'],
-  mix:JIGSAW_SCENES.map(s=>s.id)
+  kingdom:['castle','princess','carriage','crown']
 };
 let jigBucket='animals',jigBag=[];
 
