@@ -179,6 +179,32 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
   .goal svg{width:40px;height:40px}.dish{flex-basis:92px}.exp{gap:8px}.prog{gap:4px}.can{max-height:150px}
 }
 @media (prefers-reduced-motion:reduce){.bob,.pulse,.next,.dance,.rumble,.talk svg{animation:none}}
+
+/* === Living Playroom Home Screen === */
+#app.playroom{padding:0;gap:0}
+.room-wrap{position:relative;width:100%;height:100%;background:linear-gradient(180deg,#fff4df 0%,#fff4df 64%,#d9a36c 64%,#d39a62 100%);overflow:hidden;display:grid;place-items:center}
+.room-wrap.night{background:linear-gradient(180deg,#2c2a63 0%,#201e4a 64%,#6d4c3b 64%,#56392c 100%)}
+#room-svg{width:100%;height:100%;display:block}
+.room-ui{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:10px;z-index:25}
+.room-ui .ico{width:clamp(44px,8.2vmin,62px);height:clamp(44px,8.2vmin,62px);background:rgba(255,255,255,.92)}
+.toy{pointer-events:all;cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.toy:hover{transform:scale(1.03)}
+.toy-pop{animation:toypop .26s cubic-bezier(.3,1.7,.5,1)}@keyframes toypop{50%{transform:scale(1.12)}}
+.doll{pointer-events:all;cursor:grab;touch-action:none}.doll:active{cursor:grabbing}
+.twinkle{animation:twinkle 2.2s ease-in-out infinite alternate}@keyframes twinkle{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.2)}}
+.cloud-drift{animation:cdrift 11s ease-in-out infinite alternate}@keyframes cdrift{to{transform:translateX(22px)}}
+.cloud-drift2{animation:cdrift2 14s ease-in-out infinite alternate}@keyframes cdrift2{to{transform:translateX(-18px)}}
+.float-bub{animation:fbub 3.2s ease-in-out infinite}@keyframes fbub{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-22px);opacity:.4}}
+.float-bub2{animation:fbub2 4.1s ease-in-out infinite .6s}@keyframes fbub2{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-26px);opacity:.3}}
+
+/* === Color-by-Number Studio === */
+.paint-stage{padding:clamp(8px,2vmin,22px)}
+.p-match path{animation:pmatch 1.15s ease-in-out infinite alternate}@keyframes pmatch{from{fill:#fff9d6}to{fill:#ffe88a}}
+.paint-tray{gap:clamp(10px,2.4vmin,26px)}
+.pot{flex:0 1 clamp(66px,16vmin,120px);aspect-ratio:1;border-radius:50%;background:var(--pot);border:6px solid #fff;display:grid;place-items:center;box-shadow:0 7px 0 rgba(42,35,80,.22);transition:transform .15s,box-shadow .15s,opacity .25s}
+.pot-dot{font-size:clamp(26px,6vmin,48px);font-weight:900;color:#fff;-webkit-text-stroke:2px rgba(42,35,80,.42);paint-order:stroke fill;text-shadow:0 2px 0 rgba(42,35,80,.28)}
+.pot.sel{transform:translateY(-10px) scale(1.12);box-shadow:0 14px 0 rgba(42,35,80,.2),0 0 0 5px #ffc928}
+.pot.done{opacity:.3;box-shadow:none}
 </style>
 </head>
 <body>
@@ -658,7 +684,7 @@ function lady(h,g,t){const hc=HAIR[h],gc=GOWN[g];return `<path d="M22 46Q18 14 5
 const KID='Adriana';
 const BLANK={lv:1,top:1,st:0,n:0,ok:0,hints:0,miss:{}};
 const D=store.get('save',{});
-const IDS=['math','science','shapes','patterns','rocket','code','bridge'];
+const IDS=['math','science','shapes','patterns','rocket','code','bridge','paint'];
 for(const g of IDS)D[g]=Object.assign({},BLANK,{miss:{}},D[g]);
 D.book=Object.assign({science:[],planets:[],shapes:[]},D.book);
 const save=()=>store.set('save',D);
@@ -1791,9 +1817,14 @@ const GAMES={
  code:{name:'Code the path',per:3,max:8,bg:'#6fc35d',run:code,teach:'Planning steps in order, finding and fixing mistakes, repeating steps, and turning left or right.',real:'be the robot and let her steer you across the room.',
   say:['Tap the arrows to make a plan, then press the green button!','A longer path!','Get the jewel on the way!','A twisty path!','The times button repeats a step. Go farther with fewer steps!','Use as few steps as you can!','Now you turn left and right, just like a real robot!','Turn, walk, and find the jewel!']},
  bridge:{name:'Bridge builder',per:3,max:6,bg:'#8fd3ff',run:bridge,teach:'Real structural ideas: long spans bend, supports shorten them, triangles stiffen them, and heavier loads need more.',real:'bridge two chairs with paper, then fold the paper and test it again.',
-  say:['Put planks across for the road, and posts below to hold it up!','Triangles make a bridge strong!','A heavier friend is coming!','Posts can only stand in some places.','The dragon is the heaviest of all!','Really long bridges!']}
+  say:['Put planks across for the road, and posts below to hold it up!','Triangles make a bridge strong!','A heavier friend is coming!','Posts can only stand in some places.','The dragon is the heaviest of all!','Really long bridges!']},
+ paint:{name:'Color by number',per:3,max:3,bg:'#ffe8f3',run:paint,teach:'Number recognition, color matching, visual scanning, and fine-motor precision.',real:'draw a simple flower with numbers 1, 2, 3 and color it together.',
+  say:['Tap a color number, then tap the matching spot!','Let us paint a new friend!','Match every number to bring the picture to life!']}
 };
 function home(){
+  playroom();
+}
+function gridHome(){
   clear();document.body.style.background='#fff';app.className='home';
   const hill=(c,d)=>`<svg class="hill" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="${d}" fill="${c}"/></svg>`,h1='M0 14Q30-4 60 12T100 8V40H0z',h2='M0 8Q25 22 55 8T100 12V40H0z',t=(n,x,y,s,b=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><g ${b?'class="bob"':''}>${TILE[n]}</g></g>`;
   const cards=[
@@ -1814,6 +1845,552 @@ function home(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
 home();
+/* =====================================================================
+   Living Playroom Home Screen (Toca-Boca-inspired dollhouse world!)
+   Every toy, picture, and piece of furniture IS a game portal.
+   Tap the window for Day/Night, tap fairy lights to glow, tap Pip or
+   the Axolotl to giggle/blow bubbles, and drag unlocked friends around!
+   ===================================================================== */
+let roomNight=store.get('roomNight',false);
+let roomLights=store.get('roomLights',true);
+
+function roomFriendPos(key,def){
+  const all=store.get('roomPos',{});
+  return all[key]||def;
+}
+function saveRoomFriendPos(key,x,y){
+  const all=store.get('roomPos',{});
+  all[key]=[Math.round(x),Math.round(y)];
+  store.set('roomPos',all);
+}
+
+function playroom(){
+  clear();
+  app.className='playroom';
+  const wallBg=roomNight?'#262452':'#fff7ea';
+  document.body.style.background=wallBg;
+
+  const lvBadge=(x,y,g)=>`<g class="toy-badge" transform="translate(${x} ${y})">
+    <circle r="16" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <text y="6" font-size="18" fill="${INK}">${D[g].lv}</text>
+  </g>`;
+
+  // Unlocked friends (always include cute axolotl + Pip! Add up to 4 more from Shape Pictures)
+  const extraPool=['cat','princess','unicorn','dragon','butterfly','mermaid','swan','turtle'];
+  const unlocked=extraPool.filter(n=>D.book.shapes.includes(n)).slice(0,4);
+  const friendSpots=[[255,585],[360,625],[650,625],[750,585]];
+
+  const roomSvg=`
+  <svg id="room-svg" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" aria-label="Adriana's Playroom">
+    <defs>
+      <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${roomNight?'#2c2a63':'#fff4df'}"/>
+        <stop offset="100%" stop-color="${roomNight?'#201e4a':'#ffeccf'}"/>
+      </linearGradient>
+      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${roomNight?'#12133a':'#78d2ff'}"/>
+        <stop offset="100%" stop-color="${roomNight?'#2d2b70':'#dff6ff'}"/>
+      </linearGradient>
+      <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${roomNight?'#6d4c3b':'#e6b684'}"/>
+        <stop offset="100%" stop-color="${roomNight?'#56392c':'#d39a62'}"/>
+      </linearGradient>
+      <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffe98a" stop-opacity="${roomNight?'.45':'.22'}"/>
+        <stop offset="100%" stop-color="#ffe98a" stop-opacity="0"/>
+      </radialGradient>
+      <clipPath id="winClip">
+        <path d="M405 245V125a95 95 0 0 1 190 0v120z"/>
+      </clipPath>
+    </defs>
+
+    <!-- Wall + gentle vertical nursery stripes -->
+    <rect x="-200" y="-120" width="1400" height="600" fill="url(#wallG)"/>
+    ${Array.from({length:18},(_,i)=>`<rect x="${-120+i*76}" y="-120" width="32" height="600" fill="${roomNight?'#ffffff':'#ffdfb0'}" opacity="${roomNight?'.03':'.22'}"/>`).join('')}
+
+    <!-- Baseboard trim -->
+    <rect x="-200" y="452" width="1400" height="22" fill="${roomNight?'#4a4478':'#fffaf0'}"/>
+    <rect x="-200" y="470" width="1400" height="6" fill="${INK}" opacity=".1"/>
+
+    <!-- Warm wood floor + plank lines -->
+    <rect x="-200" y="474" width="1400" height="360" fill="url(#floorG)"/>
+    ${[515,565,620,680].map(y=>`<line x1="-200" y1="${y}" x2="1200" y2="${y}" stroke="${roomNight?'#3d281f':'#be844f'}" stroke-width="2.5" opacity=".45"/>`).join('')}
+
+    <!-- Cozy scalloped rainbow rug -->
+    <g transform="translate(500 602)">
+      <ellipse rx="320" ry="96" fill="${roomNight?'#49397c':'#ffd4e6'}"/>
+      <ellipse rx="292" ry="82" fill="none" stroke="${roomNight?'#8e76d6':'#ff8fc0'}" stroke-width="8" stroke-dasharray="18 10"/>
+      <ellipse rx="250" ry="66" fill="${roomNight?'#3a2f66':'#fff0f7'}"/>
+      <ellipse rx="190" ry="46" fill="none" stroke="${roomNight?'#6cc6d9':'#8fe0f5'}" stroke-width="7"/>
+    </g>
+
+    <!-- Soft arched window (tap for Day / Night!) -->
+    <g class="toy" data-act="window" role="button" aria-label="Window: switch day or night">
+      <path d="M393 255V125a107 107 0 0 1 214 0v130z" fill="${roomNight?'#56508c':'#fffaf0'}" stroke="${INK}" stroke-width="4" stroke-opacity=".14"/>
+      <g clip-path="url(#winClip)">
+        <rect x="405" y="25" width="190" height="225" fill="url(#skyG)"/>
+        ${roomNight
+          ? `<g fill="#fff6cf">${[[432,78,3],[478,56,2.5],[538,70,3.5],[562,126,2.5],[450,152,2],[512,118,2.5],[555,190,2],[430,204,2.5]].map(([x,y,r])=>`<circle class="twinkle" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+             <g transform="translate(465 92)"><circle r="24" fill="#ffe98a"/><circle cx="10" cy="-6" r="21" fill="#18194a"/></g>`
+          : `<circle cx="536" cy="96" r="26" fill="#ffc928"/><g class="cloud-drift" opacity=".95"><path d="M416 146a16 16 0 0 1 16-16 20 20 0 0 1 36-4 14 14 0 0 1 2 28z" fill="#fff"/></g><g class="cloud-drift2" opacity=".9"><path d="M518 192a12 12 0 0 1 12-12 16 16 0 0 1 28-3 11 11 0 0 1 2 22z" fill="#fff"/></g>`
+        }
+        <!-- Distant soft hills outside window -->
+        <path d="M398 250q48-44 98-18t106-14v35H398z" fill="${roomNight?'#2b4a5e':'#7ccf6b'}"/>
+      </g>
+      <!-- Window mullions + sill -->
+      <line x1="500" y1="30" x2="500" y2="245" stroke="${roomNight?'#56508c':'#fffaf0'}" stroke-width="8"/>
+      <line x1="405" y1="158" x2="595" y2="158" stroke="${roomNight?'#56508c':'#fffaf0'}" stroke-width="8"/>
+      <rect x="382" y="246" width="236" height="18" rx="9" fill="${roomNight?'#6d66a3':'#ffffff'}" stroke="${INK}" stroke-width="3" stroke-opacity=".14"/>
+      <!-- Soft pastel curtains -->
+      <path d="M394 40q12 110-16 226h32q6-112 20-226z" fill="${roomNight?'#6c4c8e':'#ffb6d6'}" opacity=".9"/>
+      <path d="M606 40q-12 110 16 226h-32q-6-112-20-226z" fill="${roomNight?'#6c4c8e':'#ffb6d6'}" opacity=".9"/>
+    </g>
+
+    <!-- String of fairy lights across the top (tap to toggle glow!) -->
+    <g class="toy" data-act="lights" role="button" aria-label="Fairy lights">
+      <path d="M40 34Q260 112 500 54T960 36" fill="none" stroke="${INK}" stroke-width="3" opacity=".45"/>
+      ${[[120,63,'#ff8fc0'],[235,76,'#ffc928'],[350,74,'#8fe0f5'],[465,59,'#b794f4'],[585,56,'#ffc928'],[705,68,'#ff8fc0'],[825,65,'#9be88f']].map(([x,y,c],i)=>`
+        <g transform="translate(${x} ${y})">
+          ${roomLights?`<circle r="28" fill="url(#lampGlow)"/>`:''}
+          <circle r="9" fill="${roomLights?c:(roomNight?'#4a4870':'#e2ddd3')}" stroke="${INK}" stroke-width="2" opacity=".95"/>
+          <circle cx="-2.5" cy="-2.5" r="2.5" fill="#fff" opacity="${roomLights?'.85':'.2'}"/>
+        </g>`).join('')}
+    </g>
+
+    <!-- Name banner pennant above the window -->
+    <g transform="translate(500 22)">
+      <text font-size="28" fill="${roomNight?'#ffe27a':INK}" letter-spacing=".5">${KID}'s Playroom</text>
+    </g>
+
+    <!-- === GAME 1: MATH BLOCKS — Wooden shelf with waving Numberblocks === -->
+    <g class="toy" data-go="math" role="button" aria-label="Math blocks">
+      <rect x="46" y="256" width="218" height="18" rx="8" fill="#c98f58" stroke="${INK}" stroke-width="3"/>
+      <rect x="64" y="274" width="14" height="22" rx="4" fill="#a8703f"/>
+      <rect x="232" y="274" width="14" height="22" rx="4" fill="#a8703f"/>
+      <g class="toy-inner" transform="translate(76 254) scale(.46)">${tower(1)}</g>
+      <g class="toy-inner" transform="translate(130 254) scale(.46)">${tower(3)}</g>
+      <g class="toy-inner" transform="translate(186 254) scale(.46)">${tower(4)}</g>
+      ${lvBadge(248,252,'math')}
+    </g>
+
+    <!-- === GAME 3: SHAPE PICTURES — Framed Axolotl Art on Left Wall === -->
+    <g class="toy" data-go="shapes" role="button" aria-label="Shape pictures">
+      <rect x="62" y="72" width="174" height="150" rx="20" fill="#fff" stroke="#ff7757" stroke-width="11"/>
+      <rect x="74" y="84" width="150" height="126" rx="12" fill="#ffe9f3"/>
+      <g transform="translate(76 74) scale(.48)">${artOf(PICS.axolotl)}</g>
+      <circle cx="149" cy="60" r="6" fill="${INK}"/>
+      ${lvBadge(228,84,'shapes')}
+    </g>
+
+    <!-- === GAME 4: PATTERN PARADE — Princess Garland Shelf & Mirror === -->
+    <g class="toy" data-go="patterns" role="button" aria-label="Pattern parade">
+      <rect x="760" y="72" width="178" height="148" rx="22" fill="#fff" stroke="#ff8fc0" stroke-width="11"/>
+      <rect x="772" y="84" width="154" height="124" rx="14" fill="#fff0f7"/>
+      <g transform="translate(777 108) scale(.54)">${lady(0,0,0)}</g>
+      <g transform="translate(822 108) scale(.54)">${lady(1,1,1)}</g>
+      <g transform="translate(867 108) scale(.54)">${lady(0,0,0)}</g>
+      ${lvBadge(928,84,'patterns')}
+    </g>
+
+    <!-- === GAME 5: ROCKET TRIP — Space Mobile / Launch Poster === -->
+    <g class="toy" data-go="rocket" role="button" aria-label="Rocket trip">
+      <rect x="266" y="74" width="112" height="132" rx="18" fill="#1d2466" stroke="#8a4fe0" stroke-width="8"/>
+      <g fill="#ffe27a"><circle cx="288" cy="100" r="3"/><circle cx="354" cy="96" r="2.5"/><circle cx="352" cy="182" r="3"/><circle cx="290" cy="178" r="2"/></g>
+      <g transform="translate(328 84) scale(.24)">${planetArt('Saturn')}</g>
+      <g class="bob" transform="rotate(14 316 142) translate(282 102) scale(.28)"><path class="flame" d="M124 254Q150 326 176 254z" fill="#ff8a1f"/>${artOf(SHIPS[0])}</g>
+      ${lvBadge(372,82,'rocket')}
+    </g>
+
+    <!-- === GAME 2: SCIENCE MIX — Bubbling Potion Table (Left) === -->
+    <g class="toy" data-go="science" role="button" aria-label="Science mix">
+      <rect x="52" y="424" width="188" height="22" rx="9" fill="#d9a16b" stroke="${INK}" stroke-width="3"/>
+      <rect x="70" y="446" width="18" height="94" rx="6" fill="#be844f" stroke="${INK}" stroke-width="3"/>
+      <rect x="204" y="446" width="18" height="94" rx="6" fill="#be844f" stroke="${INK}" stroke-width="3"/>
+      <!-- Glowing turquoise beaker -->
+      <path d="M108 352h36v26l26 42q4 10-8 10H90q-12 0-8-10l26-42z" fill="#dff8ff" stroke="#17a589" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M98 400h56l14 22q2 6-5 6H89q-7 0-5-6z" fill="#17b3c4"/>
+      <circle class="float-bub" cx="120" cy="340" r="8" fill="#8fe0f5" opacity=".9"/>
+      <circle class="float-bub2" cx="136" cy="322" r="5" fill="#ff8fc0" opacity=".85"/>
+      <!-- Side mini bottle -->
+      <rect x="180" y="384" width="28" height="42" rx="8" fill="#ffd9ec" stroke="#ff4f8b" stroke-width="3.5"/>
+      <rect x="186" y="370" width="16" height="14" rx="3" fill="#ff4f8b"/>
+      <!-- Tiny potted plant beside table -->
+      <g transform="translate(86 424)">
+        <rect x="-14" y="-22" width="28" height="22" rx="6" fill="#ff8a1f"/>
+        <path d="M0-22q-16-24 0-36q16 12 0 36z" fill="#35b44a"/>
+        <path d="M-2-22q-20-6-22-22q18 2 22 22z" fill="#45bd63"/>
+      </g>
+      ${lvBadge(228,412,'science')}
+    </g>
+
+    <!-- === NEW GAME 8: COLOR-BY-NUMBER EASEL (Right-Center) === -->
+    <g class="toy" data-go="paint" role="button" aria-label="Color by number">
+      <!-- Wooden easel legs -->
+      <line x1="726" y1="304" x2="682" y2="544" stroke="#b97f4a" stroke-width="14" stroke-linecap="round"/>
+      <line x1="726" y1="304" x2="774" y2="544" stroke="#b97f4a" stroke-width="14" stroke-linecap="round"/>
+      <line x1="696" y1="456" x2="758" y2="456" stroke="#a66c38" stroke-width="10" stroke-linecap="round"/>
+      <!-- Canvas board -->
+      <rect x="650" y="294" width="152" height="134" rx="14" fill="#fff" stroke="${INK}" stroke-width="4"/>
+      <g transform="translate(658 296) scale(.42)">
+        <path d="M150 225C68 184 52 94 112 94C136 94 150 116 150 116C150 116 164 94 188 94C248 94 232 184 150 225Z" fill="#ff8fc0" stroke="${INK}" stroke-width="8"/>
+        <circle cx="94" cy="236" r="34" fill="#8fe0f5" stroke="${INK}" stroke-width="8"/>
+        <circle cx="206" cy="236" r="34" fill="#ffe27a" stroke="${INK}" stroke-width="8"/>
+        <text x="150" y="168" font-size="48" fill="#fff">1</text>
+        <text x="94" y="250" font-size="36" fill="${INK}">2</text>
+        <text x="206" y="250" font-size="36" fill="${INK}">3</text>
+      </g>
+      <!-- Paintbrush & tray -->
+      <rect x="644" y="424" width="164" height="14" rx="6" fill="#c98f58" stroke="${INK}" stroke-width="3"/>
+      <g transform="translate(788 416) rotate(-26)">
+        <rect x="-4" y="-36" width="8" height="36" rx="3" fill="#ff4f8b"/>
+        <path d="M-6-36q6-18 12 0z" fill="#2f8bff"/>
+      </g>
+      ${lvBadge(798,302,'paint')}
+    </g>
+
+    <!-- === GAME 7: BRIDGE BUILDER — Rainbow Wooden River Bridge Toy (Right Floor) === -->
+    <g class="toy" data-go="bridge" role="button" aria-label="Bridge builder">
+      <ellipse cx="894" cy="542" rx="84" ry="28" fill="#63c2f5"/>
+      <rect x="814" y="502" width="160" height="16" rx="6" fill="#c98a4b" stroke="${INK}" stroke-width="3"/>
+      <path d="M840 502l26-44l26 44zm52 0l26-44l26 44z" fill="none" stroke="#ff4b3e" stroke-width="8" stroke-linejoin="round"/>
+      <rect x="838" y="518" width="16" height="32" rx="4" fill="#8d95ab" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="934" y="518" width="16" height="32" rx="4" fill="#8d95ab" stroke="${INK}" stroke-width="2.5"/>
+      <g transform="translate(866 430) scale(.56)">${TILE.elephant}</g>
+      ${lvBadge(968,476,'bridge')}
+    </g>
+
+    <!-- === DISCOVERY BOOK — Cozy Side Table + Big Magic Book (Left-Center Back) === -->
+    <g class="toy" data-go="book" role="button" aria-label="Discovery book">
+      <rect x="616" y="138" width="118" height="14" rx="7" fill="#c98f58" stroke="${INK}" stroke-width="3"/>
+      <g transform="translate(625 60) scale(.42)">
+        <path d="M120 50Q80 26 24 38V156Q80 144 120 168Q160 144 216 156V38Q160 26 120 50z" fill="#8a4fe0" stroke="${INK}" stroke-width="8"/>
+        <path d="M120 50Q80 26 32 38V148Q80 136 120 158Q160 136 208 148V38Q160 26 120 50z" fill="#fff"/>
+        <path d="M120 50V158" stroke="#d8ccf0" stroke-width="6"/>
+        <g transform="translate(46 66) scale(.54)">${TILE.rainbow}</g>
+        <g transform="translate(136 62) scale(.38)">${planetArt('Mars')}</g>
+      </g>
+    </g>
+
+    <!-- === GAME 6: CODE THE PATH — Unicorn Play Mat Button (Left Floor) === -->
+    <g class="toy" data-go="code" role="button" aria-label="Code the path">
+      <rect x="44" y="556" width="152" height="92" rx="26" fill="#7ccf6b" stroke="${INK}" stroke-width="4"/>
+      <path d="M72 606h74m-18-18l20 18-20 18" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(60 562) scale(.76)">${TILE.unicorn}</g>
+      ${lvBadge(186,562,'code')}
+    </g>
+
+    <!-- === LIVING COMPANIONS (Toca-Boca style draggable dolls!) === -->
+    <g id="room-friends">
+      <!-- Pink Axolotl in a cute bubble bowl / cushion -->
+      <g class="doll" data-doll="axolotl" transform="translate(${roomFriendPos('axolotl',[395,545]).join(' ')})">
+        <ellipse cy="34" rx="42" ry="12" fill="${INK}" opacity=".12"/>
+        <g class="bob" transform="translate(-44 -48) scale(.88)">${TILE.axolotl}</g>
+      </g>
+
+      <!-- Pip the chick -->
+      <g class="doll" data-doll="pip" transform="translate(${roomFriendPos('pip',[500,535]).join(' ')})">
+        <ellipse cy="38" rx="40" ry="12" fill="${INK}" opacity=".12"/>
+        <g class="bob" transform="translate(-46 -56) scale(.78)">${pip(false)}</g>
+      </g>
+
+      <!-- Unlocked Shape Picture friends hanging out in the room! -->
+      ${unlocked.map((n,i)=>{
+        const p=roomFriendPos(n,friendSpots[i]);
+        return `<g class="doll" data-doll="${n}" transform="translate(${p[0]} ${p[1]})">
+          <ellipse cy="32" rx="34" ry="10" fill="${INK}" opacity=".11"/>
+          <g class="bob" style="animation-delay:${i*-.5}s" transform="translate(-38 -46) scale(.76)">${TILE[n]}</g>
+        </g>`;
+      }).join('')}
+    </g>
+  </svg>`;
+
+  app.innerHTML=`
+    <div class="room-wrap ${roomNight?'night':''}">
+      ${roomSvg}
+      <div class="room-ui">
+        <button class="ico gear" aria-label="For grown-ups">${ICON.gear}</button>
+        ${soundBtn()}
+      </div>
+    </div>`;
+
+  wireTop();
+  tap($('.gear'),()=>{fx.pop();grown()});
+
+  const room=$('#room-svg');
+  // Window: switch Day / Night
+  tap($('[data-act="window"]',room),()=>{
+    roomNight=!roomNight;store.set('roomNight',roomNight);
+    fx.whoosh();playroom();
+  });
+  // Fairy lights toggle
+  tap($('[data-act="lights"]',room),()=>{
+    roomLights=!roomLights;store.set('roomLights',roomLights);
+    fx.sparkle();playroom();
+  });
+
+  // Game toy portals
+  $$('[data-go]',room).forEach(el=>{
+    tap(el,()=>{
+      fx.pop();
+      const g=el.dataset.go;
+      el.classList.remove('toy-pop');void el.getBoundingClientRect();el.classList.add('toy-pop');
+      setTimeout(()=>g==='book'?book():GAMES[g].run(),140);
+    });
+  });
+
+  // Draggable Toca-style room friends! Tap to giggle & blow bubbles/hearts; drag anywhere on the floor!
+  $$('.doll',room).forEach(doll=>{
+    const key=doll.dataset.doll;
+    let pid=null,startPt=null,orig=null,moved=false;
+    const svgPt=e=>{
+      const r=room.getBoundingClientRect(),vb=room.viewBox.baseVal;
+      const sc=Math.min(r.width/vb.width,r.height/vb.height);
+      const ox=r.left+(r.width-vb.width*sc)/2,oy=r.top+(r.height-vb.height*sc)/2;
+      return[(e.clientX-ox)/sc,(e.clientY-oy)/sc];
+    };
+    const getXY=()=>{
+      const m=doll.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);
+      return m?[+m[1],+m[2]]:[500,560];
+    };
+    doll.addEventListener('pointerdown',e=>{
+      if(pid!==null)return;
+      e.stopPropagation();pid=e.pointerId;moved=false;
+      startPt=svgPt(e);orig=getXY();
+      try{doll.setPointerCapture(pid)}catch(_){}
+      room.appendChild(doll); // bring to front
+    });
+    doll.addEventListener('pointermove',e=>{
+      if(e.pointerId!==pid)return;
+      const pt=svgPt(e),dx=pt[0]-startPt[0],dy=pt[1]-startPt[1];
+      if(Math.hypot(dx,dy)>8)moved=true;
+      if(moved){
+        const nx=Math.max(80,Math.min(920,orig[0]+dx));
+        const ny=Math.max(460,Math.min(675,orig[1]+dy));
+        doll.setAttribute('transform',`translate(${nx} ${ny})`);
+      }
+    });
+    const end=e=>{
+      if(e.pointerId!==pid)return;
+      pid=null;
+      const[x,y]=getXY();
+      if(moved){
+        saveRoomFriendPos(key,x,y);fx.snap();
+        const[sx,sy]=toScreen(room,x,y);sparks(sx,sy,8,65,['#fff','#ffe27a','#ff8fc0']);
+      }else{
+        const[sx,sy]=toScreen(room,x,y-20);
+        if(key==='axolotl'){
+          fx.bubbles(8,.8);
+          for(let i=0;i<7;i++)add({t:'bub',x:sx+rnd(-24,24),y:sy,vx:rnd(-30,30),vy:rnd(-150,-80),r:rnd(11,20),life:2.4,c:pick(['#ff8fc0','#9fe4ff','#ffc7e1'])});
+        }else if(key==='pip'){
+          fx.pop();say(S.prompt);
+          for(let i=0;i<6;i++)add({t:'heart',x:sx+rnd(-25,25),y:sy,vx:rnd(-35,35),vy:rnd(-190,-100),r:rnd(9,15),life:1.7,c:pick(['#ffc928','#ff8fc0','#ff4f8b'])});
+        }else{
+          fx.note(int(0,10));
+          sparks(sx,sy,10,80,['#ffe27a','#ff8fc0','#8fe0f5']);
+        }
+      }
+    };
+    doll.addEventListener('pointerup',end);
+    doll.addEventListener('pointercancel',end);
+  });
+
+  S.prompt=pick([`Hi ${KID}! What do you want to play?`,`Hello ${KID}! Tap a picture to play!`,`Welcome back, ${KID}! Which game today?`]);
+}
+/* =====================================================================
+   8. Color-by-Number Studio (NEW!)
+   Simple, joyful 4yo UX: tap a big numbered color pot, then tap any
+   matching numbered spot to splash color in! Finished paintings lose
+   their numbers, come alive, and bounce with sparkles/bubbles/hearts!
+   ===================================================================== */
+const PAINT_PICS=[
+  {
+    id:'axolotl',say:'axolotl',
+    palette:[['#ff9ec7','pink'],['#ff4f8b','hot pink'],['#8fe0f5','blue'],['#ffe27a','yellow']],
+    parts:[
+      {d:'M195 190q68-30 84 6q-10 30-80 22z',c:0,lx:242,ly:196},          // tail
+      {d:'M92 162q56-16 112 0q26 42-2 68q-54 14-108 0q-26-28-2-68z',c:0,lx:148,ly:196}, // body
+      {d:'M112 222h24v32q-12 10-24 0z',c:1,lx:124,ly:240},               // front leg
+      {d:'M164 222h24v32q-12 10-24 0z',c:1,lx:176,ly:240},               // back leg
+      {d:'M88 100q-44-24-50 4q22 14 48 16z',c:1,lx:60,ly:106},           // left gill top
+      {d:'M84 128q-52-8-52 14q24 12 52 6z',c:1,lx:56,ly:136},            // left gill mid
+      {d:'M90 156q-42 6-38 26q22 4 44-10z',c:1,lx:68,ly:166},            // left gill bot
+      {d:'M198 100q44-24 50 4q-22 14-48 16z',c:1,lx:226,ly:106},         // right gill top
+      {d:'M202 128q52-8 52 14q-24 12-52 6z',c:1,lx:230,ly:136},          // right gill mid
+      {d:'M196 156q42 6 38 26q-22 4-44-10z',c:1,lx:218,ly:166},          // right gill bot
+      {d:'M84 134a62 50 0 1 1 124 0a62 50 0 1 1-124 0z',c:0,lx:146,ly:122}, // head
+      {d:'M148 214c-20-12-22-30-8-34c8-2 10 6 10 6s4-8 10-6c14 4 12 22-12 34z',c:3,lx:149,ly:198}, // heart spot
+      {d:'M40 72a18 18 0 1 1 36 0a18 18 0 1 1-36 0z',c:2,lx:58,ly:76},   // bubble 1
+      {d:'M234 62a22 22 0 1 1 44 0a22 22 0 1 1-44 0z',c:2,lx:256,ly:68}, // bubble 2
+      {d:'M256 118a12 12 0 1 1 24 0a12 12 0 1 1-24 0z',c:3,lx:268,ly:123} // sparkle dot
+    ],
+    face:eye(124,132,7)+eye(168,132,7)+cheek(110,148,7)+cheek(182,148,7)+'<path d="M134 150q12 9 24 0" stroke="#2a2350" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  },
+  {
+    id:'rocket',say:'rocket',
+    palette:[['#ff4b3e','red'],['#2f8bff','blue'],['#ffe27a','yellow'],['#8fe0f5','light blue']],
+    parts:[
+      {d:'M150 28L198 96H102z',c:0,lx:150,ly:74},                        // nose cone
+      {d:'M102 96H198V208H102z',c:1,lx:150,ly:178},                      // body
+      {d:'M120 128a30 30 0 1 1 60 0a30 30 0 1 1-60 0z',c:3,lx:150,ly:133}, // window
+      {d:'M102 152L58 228H102z',c:0,lx:86,ly:206},                       // left fin
+      {d:'M198 152L242 228H198z',c:0,lx:214,ly:206},                     // right fin
+      {d:'M118 208H182L150 278z',c:2,lx:150,ly:238},                     // flame
+      {d:'M56 68l8-18l8 18l18 8l-18 8l-8 18l-8-18l-18-8z',c:2,lx:64,ly:81}, // star 1
+      {d:'M234 94l7-16l7 16l16 7l-16 7l-7 16l-7-16l-16-7z',c:2,lx:241,ly:106} // star 2
+    ],
+    face:''
+  },
+  {
+    id:'castle',say:'castle',
+    palette:[['#ff8fc0','pink'],['#8a4fe0','purple'],['#ffe27a','yellow'],['#7ccf6b','green']],
+    parts:[
+      {d:'M14 238H286V278H14z',c:3,lx:150,ly:262},                       // grass
+      {d:'M88 122H212V238H88z',c:0,lx:150,ly:162},                       // main wall
+      {d:'M38 110H88V238H38z',c:1,lx:63,ly:182},                         // left tower
+      {d:'M212 110H262V238H212z',c:1,lx:237,ly:182},                     // right tower
+      {d:'M24 110L63 44L102 110z',c:2,lx:63,ly:88},                      // left roof
+      {d:'M198 110L237 44L276 110z',c:2,lx:237,ly:88},                   // right roof
+      {d:'M106 122L150 40L194 122z',c:1,lx:150,ly:94},                   // center roof
+      {d:'M124 238v-38a26 26 0 0 1 52 0v38z',c:2,lx:150,ly:214},         // door
+      {d:'M150 40V14l30 10l-30 10',c:0,lx:162,ly:29}                     // flag
+    ],
+    face:'<circle cx="164" cy="216" r="4" fill="#2a2350"/>'
+  },
+  {
+    id:'butterfly',say:'butterfly',
+    palette:[['#ff6fb1','pink'],['#8a4fe0','purple'],['#ffe27a','yellow'],['#8fe0f5','blue']],
+    parts:[
+      {d:'M146 130C96 42 18 68 42 136C52 162 98 176 146 164z',c:0,lx:86,ly:114},     // L top wing
+      {d:'M154 130C204 42 282 68 258 136C248 162 202 176 154 164z',c:0,lx:214,ly:114}, // R top wing
+      {d:'M146 168C94 174 44 218 78 254C106 276 140 248 148 192z',c:1,lx:102,ly:220}, // L bot wing
+      {d:'M154 168C206 174 256 218 222 254C194 276 160 248 152 192z',c:1,lx:198,ly:220}, // R bot wing
+      {d:'M76 116a20 20 0 1 1 40 0a20 20 0 1 1-40 0z',c:2,lx:96,ly:122},              // L top dot
+      {d:'M184 116a20 20 0 1 1 40 0a20 20 0 1 1-40 0z',c:2,lx:204,ly:122},            // R top dot
+      {d:'M88 214a16 16 0 1 1 32 0a16 16 0 1 1-32 0z',c:3,lx:104,ly:220},             // L bot dot
+      {d:'M180 214a16 16 0 1 1 32 0a16 16 0 1 1-32 0z',c:3,lx:196,ly:220},            // R bot dot
+      {d:'M138 92a12 12 0 1 1 24 0v116a12 12 0 1 1-24 0z',c:1,lx:150,ly:164}          // body
+    ],
+    face:'<path d="M142 84q-14-30-32-30m48 30q14-30 32-30" stroke="#2a2350" stroke-width="5" fill="none" stroke-linecap="round"/>'+eye(144,88,3.5)+eye(156,88,3.5)
+  },
+  {
+    id:'unicorn',say:'unicorn',
+    palette:[['#ffe27a','yellow'],['#ff6fb1','pink'],['#8fe0f5','blue'],['#8a4fe0','purple']],
+    parts:[
+      {d:'M92 78L72 16L114 66z',c:0,lx:90,ly:58},                        // horn
+      {d:'M112 68q42-16 66 28q-26 16-66-28z',c:1,lx:144,ly:78},          // mane 1
+      {d:'M130 98q48-4 58 46q-30 8-58-46z',c:2,lx:156,ly:122},           // mane 2
+      {d:'M142 138q44 4 46 44q-32 4-46-44z',c:3,lx:164,ly:164},          // mane 3
+      {d:'M64 106q-12-30 34-36q56 0 70 46q-4 46-44 76v64H96v-66q-26-26-32-84z',c:0,lx:112,ly:184}, // head/neck
+      {d:'M28 118a32 24 0 1 1 64 0a32 24 0 1 1-64 0z',c:1,lx:60,ly:124}, // snout
+      {d:'M198 114a22 22 0 1 1 44 0a22 22 0 1 1-44 0z',c:2,lx:220,ly:120}, // sparkle
+      {d:'M212 186l8-16l8 16l16 8l-16 8l-8 16l-8-16l-16-8z',c:0,lx:220,ly:198} // star
+    ],
+    face:eye(88,108,6.5)+'<circle cx="48" cy="118" r="3.5" fill="#2a2350"/><path d="M46 130q8 6 16 0" stroke="#2a2350" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+  },
+  {
+    id:'princess',say:'princess',
+    palette:[['#ffe27a','yellow'],['#ff6fb1','pink'],['#8a4fe0','purple'],['#f9cda4','peach']],
+    parts:[
+      {d:'M112 52L108 18L134 36L150 12L166 36L192 18L188 52z',c:0,lx:150,ly:38}, // crown
+      {d:'M92 98a58 58 0 1 1 116 0v32H92z',c:2,lx:150,ly:76},                    // hair
+      {d:'M112 96a38 38 0 1 1 76 0a38 38 0 1 1-76 0z',c:3,lx:150,ly:102},        // face
+      {d:'M120 134h60l-8 38h-44z',c:2,lx:150,ly:156},                            // bodice
+      {d:'M128 172h44l62 96H66z',c:1,lx:150,ly:234},                             // gown skirt
+      {d:'M150 226c-18-12-20-28-8-32c8-2 8 6 8 6s2-8 8-6c12 4 10 20-8 32z',c:0,lx:150,ly:209} // heart gem
+    ],
+    face:eye(136,96,5)+eye(164,96,5)+cheek(126,108,6)+cheek(174,108,6)+grin(150,112,.9)
+  }
+];
+
+let paintBag=[];
+function paint(){
+  if(!paintBag.length)paintBag=shuffle(PAINT_PICS.map((_,i)=>i));
+  // Show axolotl on very first visit!
+  let idx=D.paint.n===0?0:paintBag.pop();
+  const P=PAINT_PICS[idx];
+  const filled=new Set();
+  let cur=0,miss=0,over=false;
+
+  frame('paint',`<div class="stage board paint-stage"></div><div class="tray paint-tray"></div>`,'--tray:25%');
+  const stage=$('.stage'),tray=$('.tray');
+
+  const drawCanvas=()=>{
+    const partsSvg=P.parts.map((pt,i)=>{
+      const isDone=filled.has(i);
+      const isMatch=!over&&!isDone&&pt.c===cur;
+      const fill=isDone?P.palette[pt.c][0]:(isMatch?'#fff9d6':'#f5f4fb');
+      const stroke=isMatch?'#ffc928':INK;
+      const sw=isMatch?5:3.5;
+      return `<g class="p-part ${isMatch?'p-match':''}" data-i="${i}">
+        <path d="${pt.d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" style="transition:fill .25s"/>
+        ${isDone?'':`<text x="${pt.lx}" y="${pt.ly+7}" font-size="24" fill="${isMatch?'#e07b00':'#6e6894'}" pointer-events="none">${pt.c+1}</text>`}
+      </g>`;
+    }).join('');
+    stage.innerHTML=svg('0 0 300 300',`<g class="paint-art ${over?'dance':''}">${partsSvg}${P.face}</g>`,'class="full"');
+    $$('.p-part',stage).forEach(el=>{
+      el.style.cursor='pointer';
+      el.addEventListener('pointerdown',()=>tapPart(+el.dataset.i,el));
+    });
+  };
+
+  const drawTray=()=>{
+    tray.innerHTML=P.palette.map(([col,name],ci)=>{
+      const left=P.parts.filter((pt,i)=>pt.c===ci&&!filled.has(i)).length;
+      return `<button class="pot chunk ${ci===cur?'sel':''} ${left===0?'done':''}" data-c="${ci}" aria-label="${name}, number ${ci+1}" style="--pot:${col}">
+        <span class="pot-dot">${ci+1}</span>
+      </button>`;
+    }).join('');
+    $$('.pot',tray).forEach(btn=>tap(btn,()=>{
+      if(over)return;
+      cur=+btn.dataset.c;fx.pop();
+      say(`${P.palette[cur][1]}, number ${cur+1}`);
+      drawTray();drawCanvas();
+    }));
+  };
+
+  const tapPart=(i,el)=>{
+    if(over||filled.has(i))return;
+    const pt=P.parts[i];
+    if(pt.c!==cur){
+      miss++;oops(el,`Try color number ${pt.c+1}!`);
+      return;
+    }
+    filled.add(i);
+    fx.note((filled.size-1)%11);
+    const r=el.getBoundingClientRect();
+    sparks(r.left+r.width/2,r.top+r.height/2,12,100,[P.palette[cur][0],'#fff','#ffe27a']);
+
+    // Auto-advance to the next unfinished color so a 4yo doesn't get stuck!
+    const remCur=P.parts.filter((q,qi)=>q.c===cur&&!filled.has(qi)).length;
+    if(remCur===0){
+      const nextColor=P.palette.findIndex((_,ci)=>P.parts.some((q,qi)=>q.c===ci&&!filled.has(qi)));
+      if(nextColor>=0)cur=nextColor;
+    }
+
+    drawTray();drawCanvas();
+    if(filled.size===P.parts.length){
+      over=true;S.hint=null;
+      found('shapes',P.id);
+      drawCanvas();
+      win('paint',{miss,fact:`You painted ${/^[aeiou]/i.test(P.say)?'an':'a'} ${P.say}!`,next:paint,extra:'build',pause:2400});
+    }
+  };
+
+  drawTray();drawCanvas();
+  prompt(intro('paint')+`Let us paint ${/^[aeiou]/i.test(P.say)?'an':'a'} ${P.say}! Match each color number.`);
+
+  S.hint=()=>{
+    if(over)return;
+    const idxPart=P.parts.findIndex((pt,i)=>!filled.has(i)&&pt.c===cur);
+    const fallback=idxPart>=0?idxPart:P.parts.findIndex((_,i)=>!filled.has(i));
+    if(fallback<0)return;
+    const need=P.parts[fallback].c;
+    if(need!==cur){cur=need;drawTray();drawCanvas()}
+    const el=$(`.p-part[data-i="${fallback}"]`,stage);
+    if(el){look(el);hand(mid(el))}
+    say(`Tap number ${need+1}!`);
+  };
+}
 }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {

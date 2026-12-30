@@ -162,3 +162,29 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
   .goal svg{width:40px;height:40px}.dish{flex-basis:92px}.exp{gap:8px}.prog{gap:4px}.can{max-height:150px}
 }
 @media (prefers-reduced-motion:reduce){.bob,.pulse,.next,.dance,.rumble,.talk svg{animation:none}}
+
+/* === Living Playroom Home Screen === */
+#app.playroom{padding:0;gap:0}
+.room-wrap{position:relative;width:100%;height:100%;background:linear-gradient(180deg,#fff4df 0%,#fff4df 64%,#d9a36c 64%,#d39a62 100%);overflow:hidden;display:grid;place-items:center}
+.room-wrap.night{background:linear-gradient(180deg,#2c2a63 0%,#201e4a 64%,#6d4c3b 64%,#56392c 100%)}
+#room-svg{width:100%;height:100%;display:block}
+.room-ui{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:10px;z-index:25}
+.room-ui .ico{width:clamp(44px,8.2vmin,62px);height:clamp(44px,8.2vmin,62px);background:rgba(255,255,255,.92)}
+.toy{pointer-events:all;cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.toy:hover{transform:scale(1.03)}
+.toy-pop{animation:toypop .26s cubic-bezier(.3,1.7,.5,1)}@keyframes toypop{50%{transform:scale(1.12)}}
+.doll{pointer-events:all;cursor:grab;touch-action:none}.doll:active{cursor:grabbing}
+.twinkle{animation:twinkle 2.2s ease-in-out infinite alternate}@keyframes twinkle{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.2)}}
+.cloud-drift{animation:cdrift 11s ease-in-out infinite alternate}@keyframes cdrift{to{transform:translateX(22px)}}
+.cloud-drift2{animation:cdrift2 14s ease-in-out infinite alternate}@keyframes cdrift2{to{transform:translateX(-18px)}}
+.float-bub{animation:fbub 3.2s ease-in-out infinite}@keyframes fbub{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-22px);opacity:.4}}
+.float-bub2{animation:fbub2 4.1s ease-in-out infinite .6s}@keyframes fbub2{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-26px);opacity:.3}}
+
+/* === Color-by-Number Studio === */
+.paint-stage{padding:clamp(8px,2vmin,22px)}
+.p-match path{animation:pmatch 1.15s ease-in-out infinite alternate}@keyframes pmatch{from{fill:#fff9d6}to{fill:#ffe88a}}
+.paint-tray{gap:clamp(10px,2.4vmin,26px)}
+.pot{flex:0 1 clamp(66px,16vmin,120px);aspect-ratio:1;border-radius:50%;background:var(--pot);border:6px solid #fff;display:grid;place-items:center;box-shadow:0 7px 0 rgba(42,35,80,.22);transition:transform .15s,box-shadow .15s,opacity .25s}
+.pot-dot{font-size:clamp(26px,6vmin,48px);font-weight:900;color:#fff;-webkit-text-stroke:2px rgba(42,35,80,.42);paint-order:stroke fill;text-shadow:0 2px 0 rgba(42,35,80,.28)}
+.pot.sel{transform:translateY(-10px) scale(1.12);box-shadow:0 14px 0 rgba(42,35,80,.2),0 0 0 5px #ffc928}
+.pot.done{opacity:.3;box-shadow:none}

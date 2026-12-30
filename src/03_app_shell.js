@@ -4,7 +4,7 @@
 const KID='Adriana';
 const BLANK={lv:1,top:1,st:0,n:0,ok:0,hints:0,miss:{}};
 const D=store.get('save',{});
-const IDS=['math','science','shapes','patterns','rocket','code','bridge'];
+const IDS=['math','science','shapes','patterns','rocket','code','bridge','paint'];
 for(const g of IDS)D[g]=Object.assign({},BLANK,{miss:{}},D[g]);
 D.book=Object.assign({science:[],planets:[],shapes:[]},D.book);
 const save=()=>store.set('save',D);

@@ -73,9 +73,14 @@ const GAMES={
  code:{name:'Code the path',per:3,max:8,bg:'#6fc35d',run:code,teach:'Planning steps in order, finding and fixing mistakes, repeating steps, and turning left or right.',real:'be the robot and let her steer you across the room.',
   say:['Tap the arrows to make a plan, then press the green button!','A longer path!','Get the jewel on the way!','A twisty path!','The times button repeats a step. Go farther with fewer steps!','Use as few steps as you can!','Now you turn left and right, just like a real robot!','Turn, walk, and find the jewel!']},
  bridge:{name:'Bridge builder',per:3,max:6,bg:'#8fd3ff',run:bridge,teach:'Real structural ideas: long spans bend, supports shorten them, triangles stiffen them, and heavier loads need more.',real:'bridge two chairs with paper, then fold the paper and test it again.',
-  say:['Put planks across for the road, and posts below to hold it up!','Triangles make a bridge strong!','A heavier friend is coming!','Posts can only stand in some places.','The dragon is the heaviest of all!','Really long bridges!']}
+  say:['Put planks across for the road, and posts below to hold it up!','Triangles make a bridge strong!','A heavier friend is coming!','Posts can only stand in some places.','The dragon is the heaviest of all!','Really long bridges!']},
+ paint:{name:'Color by number',per:3,max:3,bg:'#ffe8f3',run:paint,teach:'Number recognition, color matching, visual scanning, and fine-motor precision.',real:'draw a simple flower with numbers 1, 2, 3 and color it together.',
+  say:['Tap a color number, then tap the matching spot!','Let us paint a new friend!','Match every number to bring the picture to life!']}
 };
 function home(){
+  playroom();
+}
+function gridHome(){
   clear();document.body.style.background='#fff';app.className='home';
   const hill=(c,d)=>`<svg class="hill" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="${d}" fill="${c}"/></svg>`,h1='M0 14Q30-4 60 12T100 8V40H0z',h2='M0 8Q25 22 55 8T100 12V40H0z',t=(n,x,y,s,b=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><g ${b?'class="bob"':''}>${TILE[n]}</g></g>`;
   const cards=[
