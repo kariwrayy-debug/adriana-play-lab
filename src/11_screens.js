@@ -75,7 +75,9 @@ const GAMES={
  bridge:{name:'Bridge builder',per:3,max:6,bg:'#8fd3ff',run:bridge,teach:'Real structural ideas: long spans bend, supports shorten them, triangles stiffen them, and heavier loads need more.',real:'bridge two chairs with paper, then fold the paper and test it again.',
   say:['Put planks across for the road, and posts below to hold it up!','Triangles make a bridge strong!','A heavier friend is coming!','Posts can only stand in some places.','The dragon is the heaviest of all!','Really long bridges!']},
  paint:{name:'Color by number',per:3,max:3,bg:'#ffe8f3',run:paint,teach:'Number recognition, color matching, visual scanning, and fine-motor precision.',real:'draw a simple flower with numbers 1, 2, 3 and color it together.',
-  say:['Tap a color number, then tap the matching spot!','Let us paint a new friend!','Match every number to bring the picture to life!']}
+  say:['Tap a color number, then tap the matching spot!','Let us paint a new friend!','Match every number to bring the picture to life!']},
+ trace:{name:'Tracing studio',per:3,max:3,bg:'#eef7ff',run:()=>trace('numbers'),teach:'Pre-writing strokes, fine-motor control, and recognizing numbers, letters, and shapes.',real:'trace big letters in a tray of salt or shaving cream!',
+  say:['Start at the yellow star and follow the dots!','Great tracing! Try the next one!','You are a tracing superstar!']}
 };
 function home(){
   playroom();

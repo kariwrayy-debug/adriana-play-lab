@@ -205,6 +205,22 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 .pot-dot{font-size:clamp(26px,6vmin,48px);font-weight:900;color:#fff;-webkit-text-stroke:2px rgba(42,35,80,.42);paint-order:stroke fill;text-shadow:0 2px 0 rgba(42,35,80,.28)}
 .pot.sel{transform:translateY(-10px) scale(1.12);box-shadow:0 14px 0 rgba(42,35,80,.2),0 0 0 5px #ffc928}
 .pot.done{opacity:.3;box-shadow:none}
+
+/* === Theme Picker Hubs === */
+.hub-grid{flex:1;display:grid;grid-template-columns:repeat(var(--hcols,2),minmax(0,1fr));gap:clamp(12px,2.4vmin,26px);align-items:stretch;padding:4px 0 8px}
+.hub-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.4vmin,14px);padding:clamp(10px,2vmin,22px);border-radius:var(--r);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.hub-card.down{transform:translateY(5px) scale(.97)}
+.hub-art{flex:1;width:100%;display:grid;place-items:center;min-height:0}.hub-art svg{max-width:100%;max-height:100%;width:100%;height:100%}
+.hub-label{font-size:clamp(18px,3.6vmin,30px);font-weight:900;text-align:center;line-height:1.1}
+
+/* === Tracing Studio === */
+.trace-stage{touch-action:none;cursor:crosshair;overflow:hidden}
+.trace-tray{gap:clamp(14px,3vmin,30px)}
+.trace-redo,.trace-skip{width:clamp(68px,14vmin,110px);height:clamp(64px,12vmin,94px);border-radius:30px;display:grid;place-items:center}
+.trace-redo{background:#fff}.trace-redo svg{width:62%;height:62%}
+.trace-skip{background:var(--go);box-shadow:0 8px 0 #1e8a3f}.trace-skip svg{width:70%;height:58%}
+.trace-label{font-size:clamp(32px,7vmin,58px);font-weight:900;color:#fff;-webkit-text-stroke:3px rgba(42,35,80,.3);paint-order:stroke fill;min-width:80px;text-align:center}
+@media (orientation:landscape) and (max-height:560px){.hub-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
 </style>
 </head>
 <body>
@@ -685,7 +701,7 @@ function lady(h,g,t){const hc=HAIR[h],gc=GOWN[g];return `<path d="M22 46Q18 14 5
 const KID='Adriana';
 const BLANK={lv:1,top:1,st:0,n:0,ok:0,hints:0,miss:{}};
 const D=store.get('save',{});
-const IDS=['math','science','shapes','patterns','rocket','code','bridge','paint'];
+const IDS=['math','science','shapes','patterns','rocket','code','bridge','paint','trace'];
 for(const g of IDS)D[g]=Object.assign({},BLANK,{miss:{}},D[g]);
 D.book=Object.assign({science:[],planets:[],shapes:[]},D.book);
 const save=()=>store.set('save',D);
@@ -1507,7 +1523,12 @@ function animatePic(name,stage){
 const SHAPE_LV=[['axolotl','fish','boat','cat'],['castle','butterfly','airplane'],['princess','elephant','unicorn'],['whale','swan','turtle'],['dragon','mermaid','carriage'],null];
 let shapeBag=[],shapeLv=0;
 function shapes(){
-  const L=D.shapes.lv;if(shapeLv!==L||!shapeBag.length){shapeLv=L;shapeBag=shuffle(SHAPE_LV[L-1]||Object.keys(PICS))}
+  const L=D.shapes.lv;
+  if(shapeThemeFilter&&shapeThemeFilter.pool?.length){
+    if(!shapeBag.length)shapeBag=shuffle([...shapeThemeFilter.pool]);
+  }else if(shapeLv!==L||!shapeBag.length){
+    shapeLv=L;shapeBag=shuffle(SHAPE_LV[L-1]||Object.keys(PICS));
+  }
   const n=shapeBag.pop(),pic=PICS[n];frame('shapes','<div class="stage"></div><div class="tray"></div>','--tray:31%');
   prompt(intro('shapes')+`Let us build ${/^[aeiou]/i.test(pic.say)?'an':'a'} ${pic.say}!`);
   puzzle({
@@ -1820,7 +1841,9 @@ const GAMES={
  bridge:{name:'Bridge builder',per:3,max:6,bg:'#8fd3ff',run:bridge,teach:'Real structural ideas: long spans bend, supports shorten them, triangles stiffen them, and heavier loads need more.',real:'bridge two chairs with paper, then fold the paper and test it again.',
   say:['Put planks across for the road, and posts below to hold it up!','Triangles make a bridge strong!','A heavier friend is coming!','Posts can only stand in some places.','The dragon is the heaviest of all!','Really long bridges!']},
  paint:{name:'Color by number',per:3,max:3,bg:'#ffe8f3',run:paint,teach:'Number recognition, color matching, visual scanning, and fine-motor precision.',real:'draw a simple flower with numbers 1, 2, 3 and color it together.',
-  say:['Tap a color number, then tap the matching spot!','Let us paint a new friend!','Match every number to bring the picture to life!']}
+  say:['Tap a color number, then tap the matching spot!','Let us paint a new friend!','Match every number to bring the picture to life!']},
+ trace:{name:'Tracing studio',per:3,max:3,bg:'#eef7ff',run:()=>trace('numbers'),teach:'Pre-writing strokes, fine-motor control, and recognizing numbers, letters, and shapes.',real:'trace big letters in a tray of salt or shaving cream!',
+  say:['Start at the yellow star and follow the dots!','Great tracing! Try the next one!','You are a tracing superstar!']}
 };
 function home(){
   playroom();
@@ -2195,6 +2218,21 @@ function playroom(){
       ${lvBadge(1140,596,'bridge','#2f8bdb')}
     </g>
 
+    <!-- === 10. TRACING STUDIO: Cozy Dotted Chalkboard / Crayon Board (Center-Left Wall) === -->
+    <g class="toy" data-hub="trace" role="button" aria-label="Tracing studio">
+      <g filter="url(#picS)">
+        <rect x="320" y="362" width="142" height="114" rx="18" fill="#7ec4ff"/>
+        <rect x="331" y="373" width="120" height="92" rx="12" fill="#f7fbff"/>
+      </g>
+      <path d="M362 444L391 388L420 444M373 424H409" fill="none" stroke="#8a4fe0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 14"/>
+      <circle cx="362" cy="444" r="7" fill="#ffc928" stroke="#fff" stroke-width="2"/>
+      <g transform="translate(442 448) rotate(-28)">
+        <rect x="-4" y="-30" width="8" height="28" rx="3" fill="#ff66a3"/>
+        <path d="M-4 0l4 9l4-9z" fill="#ffcf9e"/>
+      </g>
+      ${lvBadge(454,368,'trace','#2f8bff')}
+    </g>
+
     <!-- === LIVING DRAGGABLE PLAYROOM FRIENDS (center rug!) === -->
     <g id="room-friends">
       <!-- Pink Axolotl companion -->
@@ -2245,12 +2283,14 @@ function playroom(){
     fx.sparkle();playroom();
   });
 
-  $$('[data-go]',room).forEach(el=>{
+  $$('[data-go],[data-hub]',room).forEach(el=>{
     tap(el,()=>{
       fx.pop();
-      const g=el.dataset.go;
+      const g=el.dataset.hub||el.dataset.go;
       el.classList.remove('toy-pop');void el.getBoundingClientRect();el.classList.add('toy-pop');
-      setTimeout(()=>g==='book'?book():GAMES[g].run(),140);
+      const mapHub={rocket:'build',shapes:'build',code:'trail'};
+      const dest=mapHub[g]||g;
+      setTimeout(()=>dest==='book'?book():(HUBS[dest]?openHub(dest):GAMES[dest].run()),140);
     });
   });
 
@@ -2417,11 +2457,14 @@ const PAINT_PICS=[
   }
 ];
 
-let paintBag=[];
+let paintBag=[],paintNextIdx=null;
 function paint(){
-  if(!paintBag.length)paintBag=shuffle(PAINT_PICS.map((_,i)=>i));
-  // Show axolotl on very first visit!
-  let idx=D.paint.n===0?0:paintBag.pop();
+  let idx;
+  if(paintNextIdx!==null){idx=paintNextIdx;paintNextIdx=null}
+  else{
+    if(!paintBag.length)paintBag=shuffle(PAINT_PICS.map((_,i)=>i));
+    idx=D.paint.n===0?0:paintBag.pop();
+  }
   const P=PAINT_PICS[idx];
   const filled=new Set();
   let cur=0,miss=0,over=false;
@@ -2507,6 +2550,340 @@ function paint(){
   };
 }
 
+/* =====================================================================
+   Theme Picker Hubs: Tap any station in the Playroom -> pick a theme!
+   Big, joyful, zero-reading picture cards designed for 4-year-old fingers.
+   ===================================================================== */
+function hubScreen(title,bg,cards,promptText=''){
+  clear();
+  document.body.style.background=bg;
+  app.className='hub';
+  const cols=cards.length<=3?cards.length:cards.length===4?2:3;
+  app.innerHTML=`
+    <header>
+      <button class="ico homeb" aria-label="Home">${ICON.home}</button>
+      <div class="mid"><h1>${title}</h1></div>
+      <button class="ico pip" aria-label="Hear it again">${pip()}</button>
+      ${soundBtn()}
+    </header>
+    <div class="hub-grid" style="--hcols:${cols}">
+      ${cards.map((c,i)=>`
+        <button class="hub-card chunk popin" data-i="${i}" style="background:${c.bg};animation-delay:${i*55}ms" aria-label="${c.label}">
+          <div class="hub-art">${c.art}</div>
+          <b class="hub-label" style="color:${c.ink||INK}">${c.label}</b>
+        </button>`).join('')}
+    </div>`;
+  wireTop();
+  tap($('.homeb'),()=>{fx.pop();home()});
+  $$('.hub-card').forEach(el=>tap(el,()=>{
+    fx.pop();
+    const card=cards[+el.dataset.i];
+    setTimeout(()=>card.go(),110);
+  }));
+  if(promptText){S.prompt=promptText;}
+}
+
+/* Helper to launch Shape Pictures filtered to a chosen theme */
+let shapeThemeFilter=null;
+function shapesThemed(themeKey,pool){
+  shapeThemeFilter={key:themeKey,pool};
+  shapeLv=-1;
+  shapeBag=shuffle([...pool]);
+  shapes();
+}
+
+/* Helper to launch Math Blocks focused on a chosen mode */
+function mathModeLaunch(lv){
+  D.math.lv=lv;D.math.top=Math.max(D.math.top,lv);D.math.st=0;save();
+  S.intro=null;
+  math();
+}
+
+/* Helper to launch Science Mix focused on a chosen experiment lab */
+function scienceLabLaunch(lv){
+  D.science.lv=lv;D.science.top=Math.max(D.science.top,lv);D.science.st=0;save();
+  labLv=0;labBag=[];S.intro=null;
+  science();
+}
+
+/* Helper to launch Pattern Parade focused on a chosen theme/level */
+function patternLaunch(lv){
+  D.patterns.lv=lv;D.patterns.top=Math.max(D.patterns.top,lv);D.patterns.st=0;save();
+  S.intro=null;
+  patterns();
+}
+
+/* Helper to launch Color-by-Number on a specific canvas */
+function paintCanvasLaunch(picId){
+  const idx=PAINT_PICS.findIndex(p=>p.id===picId);
+  paintNextIdx=idx>=0?idx:0;
+  paint();
+}
+
+/* Helper to launch Code the Path on a chosen quest level */
+function codeQuestLaunch(lv){
+  D.code.lv=lv;D.code.top=Math.max(D.code.top,lv);D.code.st=0;save();
+  S.intro=null;
+  code();
+}
+
+const HUBS={
+  build(){
+    hubScreen('Build & Go','#fff4df',[
+      {label:'Space Mission',bg:'#262d73',ink:'#fff',
+        art:svg('0 0 220 180',`<circle cx="38" cy="40" r="4" fill="#ffe88a"/><circle cx="186" cy="140" r="3" fill="#fff"/><g transform="translate(132 10) scale(.48)">${planetArt('Saturn')}</g><g transform="translate(30 22) rotate(-12 46 60) scale(.52)"><path class="flame" d="M124 254Q150 326 176 254z" fill="#ff9d2e"/>${artOf(SHIPS[0])}</g>`),
+        go:()=>rocket()},
+      {label:'Axolotl Pond',bg:'#ffe4f1',
+        art:svg('0 0 300 280',`<g transform="translate(0 0)">${artOf(PICS.axolotl)}</g>`),
+        go:()=>shapesThemed('pond',['axolotl','fish','whale','turtle','mermaid','swan'])},
+      {label:'Princess Kingdom',bg:'#f3e6ff',
+        art:svg('0 0 300 280',artOf(PICS.castle)),
+        go:()=>shapesThemed('kingdom',['princess','castle','carriage','unicorn','dragon'])},
+      {label:'Animals & Sky',bg:'#dff6e8',
+        art:svg('0 0 300 280',artOf(PICS.butterfly)),
+        go:()=>shapesThemed('animals',['cat','elephant','butterfly','airplane','boat'])}
+    ],'Pick an adventure to build!');
+  },
+
+  paint(){
+    hubScreen('Paint Studio','#ffeaf4',PAINT_PICS.map(p=>({
+      label:p.say[0].toUpperCase()+p.say.slice(1),
+      bg:'#fff',
+      art:svg('0 0 300 300',p.parts.map(pt=>`<path d="${pt.d}" fill="${p.palette[pt.c][0]}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`).join('')+p.face),
+      go:()=>paintCanvasLaunch(p.id)
+    })),'Pick a picture to paint!');
+  },
+
+  trace(){
+    hubScreen('Tracing Studio','#eef7ff',[
+      {label:'Numbers',bg:'#fff3cf',
+        art:svg('0 0 200 180',`<text x="100" y="136" font-size="138" font-weight="900" fill="#ff9f1c" stroke="#fff" stroke-width="10" paint-order="stroke">3</text><circle cx="62" cy="48" r="10" fill="#ff4f8b"/><circle cx="144" cy="138" r="8" fill="#17b3c4"/>`),
+        go:()=>trace('numbers')},
+      {label:'Letters',bg:'#efe6ff',
+        art:svg('0 0 200 180',`<text x="100" y="136" font-size="138" font-weight="900" fill="#8a4fe0" stroke="#fff" stroke-width="10" paint-order="stroke">A</text><circle cx="146" cy="48" r="9" fill="#ffc928"/>`),
+        go:()=>trace('letters')},
+      {label:'Shapes & Friends',bg:'#ffe6f2',
+        art:svg('0 0 300 280',`<g transform="translate(0 0)">${artOf(PICS.axolotl)}</g>`),
+        go:()=>trace('shapes')}
+    ],'Pick what you want to trace!');
+  },
+
+  trail(){
+    hubScreen('Trails & Bridges','#e8f7e4',[
+      {label:'Unicorn Trail',bg:'#d9f5d2',
+        art:svg('0 0 220 180',`<g transform="translate(10 26) scale(1.25)">${TILE.unicorn}</g><path d="M138 96h58m-16-16l18 16-18 16" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`),
+        go:()=>codeQuestLaunch(1)},
+      {label:'River Bridge',bg:'#d9f0ff',
+        art:svg('0 0 240 190',`<ellipse cx="120" cy="156" rx="95" ry="24" fill="#63c2f5"/><rect x="24" y="112" width="192" height="16" rx="5" fill="#c98a4b"/><path d="M56 112l30-46l30 46zm62 0l30-46l30 46z" fill="none" stroke="#ff4b3e" stroke-width="9" stroke-linejoin="round"/><rect x="52" y="128" width="18" height="32" rx="4" fill="#8d95ab"/><rect x="170" y="128" width="18" height="32" rx="4" fill="#8d95ab"/><g transform="translate(88 30) scale(.72)">${TILE.elephant}</g>`),
+        go:()=>bridge()},
+      {label:'Ladybug Garden',bg:'#ffe9ef',
+        art:svg('0 0 220 180',`<g transform="translate(46 28) scale(1.1)">${TILE.flower}</g><g transform="translate(110 88) scale(1.1)"><ellipse rx="22" ry="26" fill="#ff4b3e"/><circle cy="-22" r="11" fill="${INK}"/><circle cx="-9" cy="2" r="4.5" fill="${INK}"/><circle cx="9" cy="4" r="4.5" fill="${INK}"/><circle cx="-4" cy="15" r="4" fill="${INK}"/></g>`),
+        go:()=>codeQuestLaunch(7)}
+    ],'Pick a trail adventure!');
+  },
+
+  math(){
+    hubScreen('Math Meadow','#fff3cf',[
+      {label:'Add Together',bg:'#ffe48a',
+        art:svg('0 0 240 180',`<g transform="translate(36 168) scale(.56)">${tower(2)}</g><text x="120" y="126" font-size="70" fill="${INK}">+</text><g transform="translate(152 168) scale(.56)">${tower(3)}</g>`),
+        go:()=>mathModeLaunch(1)},
+      {label:'Pop Away',bg:'#ffdcd4',
+        art:svg('0 0 240 180',`<g transform="translate(42 168) scale(.56)">${tower(4,{gone:1})}</g><text x="130" y="126" font-size="74" fill="#ff4b3e">−</text><g transform="translate(160 168) scale(.56)">${tower(1)}</g>`),
+        go:()=>mathModeLaunch(2)},
+      {label:'Hidden Number',bg:'#e6dcff',
+        art:svg('0 0 240 180',`<g transform="translate(30 168) scale(.52)">${tower(2)}</g><text x="108" y="124" font-size="56" fill="${INK}">+</text><rect x="132" y="64" width="76" height="82" rx="18" fill="#fff" stroke="#8a4fe0" stroke-width="5" stroke-dasharray="10 7"/><text x="170" y="124" font-size="56" fill="#8a4fe0">?</text>`),
+        go:()=>mathModeLaunch(5)},
+      {label:'Tens & Ones',bg:'#d9f4e4',
+        art:svg('0 0 200 180',`<g transform="translate(52 152) scale(1.1)">${placeTower(23).svg}</g>`),
+        go:()=>mathModeLaunch(10)}
+    ],'Pick your math play!');
+  },
+
+  science(){
+    hubScreen('Potion Lab','#dff7f1',[
+      {label:'Mix Basics',bg:'#e6f7ff',
+        art:svg('0 0 220 180',`<g transform="translate(10 42) scale(1.0)">${TILE.fire}</g><text x="110" y="114" font-size="52" fill="${INK}">+</text><g transform="translate(118 42) scale(1.0)">${TILE.water}</g>`),
+        go:()=>scienceLabLaunch(1)},
+      {label:'Weather & Rainbows',bg:'#fff4d4',
+        art:svg('0 0 200 180',`<g transform="translate(26 16) scale(1.5)">${TILE.rainbow}</g>`),
+        go:()=>scienceLabLaunch(2)},
+      {label:'Magic Garden',bg:'#e2f7df',
+        art:svg('0 0 200 180',`<g transform="translate(28 16) scale(1.45)">${TILE.flower}</g>`),
+        go:()=>scienceLabLaunch(3)},
+      {label:'Lava & Castles',bg:'#ffe7df',
+        art:svg('0 0 200 180',`<g transform="translate(28 16) scale(1.45)">${TILE.volcano}</g>`),
+        go:()=>scienceLabLaunch(4)}
+    ],'Pick a potion lab!');
+  },
+
+  patterns(){
+    hubScreen('Pattern Parade','#ffeaf3',[
+      {label:'Axolotl & Ocean',bg:'#dff6ff',
+        art:svg('0 0 240 160',`<g transform="translate(4 28) scale(1.05)">${TILE.axolotl}</g><g transform="translate(122 28) scale(1.05)">${TILE.fish}</g>`),
+        go:()=>patternLaunch(1)},
+      {label:'Princess Dress-Up',bg:'#ffe0ef',
+        art:svg('0 0 240 160',`<g transform="translate(14 14) scale(.92)">${lady(0,0,0)}</g><g transform="translate(124 14) scale(.92)">${lady(1,1,1)}</g>`),
+        go:()=>patternLaunch(4)},
+      {label:'Magic Patterns',bg:'#eee4ff',
+        art:svg('0 0 240 160',`<g transform="translate(10 26) scale(1.05)">${TILE.unicorn}</g><g transform="translate(124 26) scale(1.05)">${TILE.crown}</g>`),
+        go:()=>patternLaunch(3)},
+      {label:'Jewels & Numbers',bg:'#fff4d1',
+        art:svg('0 0 240 160',`<g transform="translate(16 32) scale(.95)">${gem('#ff4f8b')}</g><text x="172" y="108" font-size="78" font-weight="900" fill="#8a4fe0">5</text>`),
+        go:()=>patternLaunch(6)}
+    ],'Pick a parade theme!');
+  }
+};
+
+function openHub(id){
+  if(HUBS[id])HUBS[id]();
+  else if(id==='book')book();
+  else if(GAMES[id])GAMES[id].run();
+}
+/* =====================================================================
+   9. Tracing Studio (NEW!)
+   Trace Numbers (1-10), Letters (A-Z, starting with A for Adriana!),
+   and cute Shapes & Animals (Heart, Star, Circle, Triangle, Axolotl!).
+   Silky rainbow finger-crayon trail, pulsing start star, forgiving
+   checkpoints for 4-year-old fingers, and celebration fill-in!
+   ===================================================================== */
+const TRACE_SETS={
+  numbers:[
+    {k:'1',say:'one',col:'#ff4b3e',pts:[[150,56],[150,244]]},
+    {k:'2',say:'two',col:'#ff8a1f',pts:[[94,104],[108,66],[150,54],[192,68],[204,106],[184,150],[126,204],[88,242],[214,242]]},
+    {k:'3',say:'three',col:'#ffc928',pts:[[96,86],[132,56],[180,58],[206,90],[194,128],[150,144],[198,162],[210,204],[182,238],[128,244],[92,216]]},
+    {k:'4',say:'four',col:'#35b44a',pts:[[182,244],[182,56],[82,184],[222,184]]},
+    {k:'5',say:'five',col:'#2f8bff',pts:[[202,60],[108,60],[102,140],[148,128],[194,142],[208,186],[186,230],[136,244],[94,222]]},
+    {k:'6',say:'six',col:'#8a4fe0',pts:[[194,68],[150,56],[106,86],[92,150],[104,218],[150,244],[196,220],[204,174],[170,142],[120,146],[96,176]]},
+    {k:'7',say:'seven',col:'#ff4f8b',pts:[[86,62],[214,62],[168,148],[126,244]]},
+    {k:'8',say:'eight',col:'#17b3c4',pts:[[150,144],[110,120],[104,80],[150,54],[196,80],[190,120],[150,144],[100,174],[98,218],[150,246],[202,218],[200,174],[150,144]]},
+    {k:'9',say:'nine',col:'#e0702a',pts:[[200,120],[176,148],[126,148],[98,118],[104,76],[150,54],[194,74],[206,120],[198,196],[172,238],[122,242]]},
+    {k:'10',say:'ten',col:'#ff4f8b',pts:[[96,62],[96,242]],pts2:[[188,58],[146,84],[138,150],[146,216],[188,242],[230,216],[238,150],[230,84],[188,58]]}
+  ],
+  letters:[
+    {k:'A',say:'A is for Adriana!',col:'#ff4f8b',pts:[[76,244],[150,56],[224,244]],pts2:[[104,180],[196,180]]},
+    {k:'B',say:'B',col:'#2f8bff',pts:[[96,56],[96,244],[174,244],[208,216],[208,176],[172,148],[96,148]],pts2:[[96,56],[168,56],[200,82],[200,120],[168,148]]},
+    {k:'C',say:'C',col:'#ff8a1f',pts:[[214,88],[172,56],[118,64],[84,114],[84,186],[118,236],[172,244],[214,212]]},
+    {k:'D',say:'D',col:'#35b44a',pts:[[94,56],[94,244],[164,244],[210,204],[216,150],[210,96],[164,56],[94,56]]},
+    {k:'E',say:'E',col:'#8a4fe0',pts:[[206,58],[96,58],[96,242],[206,242]],pts2:[[96,150],[186,150]]},
+    {k:'L',say:'L',col:'#17b3c4',pts:[[102,56],[102,242],[212,242]]},
+    {k:'M',say:'M',col:'#ff4b3e',pts:[[66,244],[78,58],[150,178],[222,58],[234,244]]},
+    {k:'O',say:'O',col:'#ffc928',pts:[[150,54],[94,86],[76,150],[94,214],[150,246],[206,214],[224,150],[206,86],[150,54]]},
+    {k:'P',say:'P',col:'#ff4f8b',pts:[[98,244],[98,58],[174,58],[210,88],[210,130],[174,160],[98,160]]},
+    {k:'R',say:'R',col:'#2f8bff',pts:[[94,244],[94,58],[168,58],[204,88],[204,126],[168,156],[94,156]],pts2:[[154,156],[212,244]]},
+    {k:'S',say:'S',col:'#8a4fe0',pts:[[204,84],[166,56],[114,62],[92,98],[114,134],[186,162],[210,200],[184,238],[128,244],[88,214]]}
+  ],
+  shapes:[
+    {k:'Heart',say:'heart',col:'#ff4f8b',fill:'#ff9ec7',pts:[[150,248],[84,186],[58,128],[84,74],[126,72],[150,112],[174,72],[216,74],[242,128],[216,186],[150,248]]},
+    {k:'Circle',say:'circle',col:'#17b3c4',fill:'#8fe0f5',pts:[[150,52],[212,72],[246,128],[236,192],[188,238],[120,244],[68,204],[54,138],[84,78],[150,52]]},
+    {k:'Triangle',say:'triangle',col:'#ff8a1f',fill:'#ffd166',pts:[[150,52],[244,234],[56,234],[150,52]]},
+    {k:'Square',say:'square',col:'#8a4fe0',fill:'#c9a8ff',pts:[[66,66],[234,66],[234,234],[66,234],[66,66]]},
+    {k:'Star',say:'star',col:'#ffc928',fill:'#ffe67a',pts:[[150,42],[176,112],[250,116],[192,162],[212,234],[150,192],[88,234],[108,162],[50,116],[124,112],[150,42]]},
+    {k:'Axolotl',say:'axolotl',col:'#ff5da2',fill:'#ffc7e1',extra:eye(118,144,8)+eye(182,144,8)+cheek(102,162,8)+cheek(198,162,8)+'<path d="M132 168q18 12 36 0" stroke="#2a2350" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M74 114q-34-18-38 4q18 12 38 14m-4 20q-38-6-36 12q20 8 40 2m152-52q34-18 38 4q-18 12-38 14m4 20q38-6 36 12q-20 8-40 2" stroke="#ff5da2" stroke-width="10" fill="none" stroke-linecap="round"/>',pts:[[150,76],[208,92],[232,144],[214,202],[150,224],[86,202],[68,144],[92,92],[150,76]]}
+  ]
+};
+
+const traceIdx={numbers:0,letters:0,shapes:0};
+const RAINBOW=['#ff4b3e','#ff8a1f','#ffc928','#35b44a','#2f8bff','#8a4fe0','#ff4f8b'];
+
+function samplePolyline(pts,spacing=16){
+  const out=[];
+  for(let i=0;i<pts.length-1;i++){
+    const[x0,y0]=pts[i],[x1,y1]=pts[i+1];
+    const dist=Math.hypot(x1-x0,y1-y0);
+    const steps=Math.max(1,Math.ceil(dist/spacing));
+    for(let s=0;s<steps;s++){
+      const t=s/steps;
+      out.push([x0+(x1-x0)*t,y0+(y1-y0)*t]);
+    }
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+
+function trace(mode='numbers'){
+  const list=TRACE_SETS[mode]||TRACE_SETS.numbers;
+  const idx=traceIdx[mode]%list.length;
+  const item=list[idx];
+  const strokes=[item.pts,...(item.pts2?[item.pts2]:[])];
+  const pathStr=pts=>'M'+pts.map(p=>p.join(' ')).join('L');
+  const checks=strokes.flatMap(s=>samplePolyline(s,20));
+  const hit=new Array(checks.length).fill(false);
+  let drawing=false,drawn='',segColIdx=0,done=false;
+
+  frame('trace',`<div class="stage board trace-stage"></div><div class="tray trace-tray"></div>`,'--tray:18%');
+  const stage=$('.stage'),tray=$('.tray');
+
+  const renderTray=()=>{
+    tray.innerHTML=`
+      <button class="chunk trace-redo" aria-label="Try again">${svg('0 0 60 60','<path d="M44 22a16 16 0 1 0 3 14" fill="none" stroke="#2a2350" stroke-width="6.5" stroke-linecap="round"/><path d="M46 11v13H33z" fill="#2a2350"/>')}</button>
+      <div class="trace-label">${item.k}</div>
+      <button class="chunk trace-skip" aria-label="Next">${ICON.next}</button>`;
+    tap($('.trace-redo',tray),()=>{fx.pop();trace(mode)});
+    tap($('.trace-skip',tray),()=>{fx.pop();traceIdx[mode]=(idx+1)%list.length;trace(mode)});
+  };
+
+  const drawBoard=()=>{
+    const guides=strokes.map(s=>`<path d="${pathStr(s)}" fill="none" stroke="#e4dff5" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="${pathStr(s)}" fill="none" stroke="#b9b0da" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+    const start=strokes[0][0];
+    const startStar=`<g class="pulse" transform="translate(${start[0]} ${start[1]})"><circle r="18" fill="#ffc928" stroke="#fff" stroke-width="4"/><text y="6" font-size="18" fill="${INK}">★</text></g>`;
+    const fillLayer=done&&item.fill?`<path class="popin" d="${pathStr(item.pts)}Z" fill="${item.fill}" stroke="${item.col}" stroke-width="10" stroke-linejoin="round"/>${item.extra||''}`:'';
+    const doneStroke=done&&!item.fill?strokes.map(s=>`<path class="popin" d="${pathStr(s)}" fill="none" stroke="${item.col}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>`).join(''):'';
+    stage.innerHTML=svg('0 0 300 300',`<g class="trace-wrap ${done?'dance':''}">${guides}${fillLayer}${doneStroke}<g id="trace-ink">${drawn}</g>${done?'':startStar}</g>`,'class="full"');
+  };
+
+  const svgPt=(e)=>{
+    const sv=$('.stage>svg');if(!sv)return null;
+    const r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal;
+    const sc=Math.min(r.width/vb.width,r.height/vb.height);
+    const ox=r.left+(r.width-vb.width*sc)/2,oy=r.top+(r.height-vb.height*sc)/2;
+    return[(e.clientX-ox)/sc,(e.clientY-oy)/sc];
+  };
+
+  let lastP=null;
+  const inkAt=(e)=>{
+    const p=svgPt(e);if(!p||done)return;
+    let matched=false;
+    for(let i=0;i<checks.length;i++){
+      if(!hit[i]&&Math.hypot(checks[i][0]-p[0],checks[i][1]-p[1])<30){
+        hit[i]=true;matched=true;
+      }
+    }
+    if(lastP&&Math.hypot(p[0]-lastP[0],p[1]-lastP[1])<85){
+      const col=RAINBOW[segColIdx++%RAINBOW.length];
+      drawn+=`<line x1="${lastP[0].toFixed(1)}" y1="${lastP[1].toFixed(1)}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="${col}" stroke-width="22" stroke-linecap="round"/>`;
+      const layer=$('#trace-ink',stage);
+      if(layer)layer.innerHTML=drawn;
+    }
+    if(matched){
+      sparks(e.clientX,e.clientY,3,45,[RAINBOW[segColIdx%RAINBOW.length],'#fff','#ffe27a']);
+    }
+    lastP=p;
+    const pct=hit.filter(Boolean).length/hit.length;
+    if(pct>=0.78&&!done){
+      done=true;drawing=false;S.hint=null;
+      fx.sparkle();drawBoard();
+      win('trace',{miss:0,fact:`You traced ${item.say}!`,next:()=>{traceIdx[mode]=(idx+1)%list.length;trace(mode)},extra:'build',pause:1800});
+    }
+  };
+
+  stage.addEventListener('pointerdown',e=>{if(done)return;drawing=true;lastP=svgPt(e);fx.pop();inkAt(e)});
+  stage.addEventListener('pointermove',e=>{if(drawing)inkAt(e)});
+  stage.addEventListener('pointerup',()=>{drawing=false;lastP=null});
+  stage.addEventListener('pointercancel',()=>{drawing=false;lastP=null});
+
+  renderTray();drawBoard();
+  prompt(intro('trace')+`Trace ${item.say}! Start at the yellow star.`);
+
+  S.hint=()=>{
+    if(done)return;
+    const nextIdx=hit.findIndex(v=>!v);
+    if(nextIdx<0)return;
+    const sv=$('.stage>svg');
+    const pt=checks[nextIdx],endPt=checks[Math.min(checks.length-1,nextIdx+4)];
+    hand(toScreen(sv,pt[0],pt[1]),toScreen(sv,endPt[0],endPt[1]));
+    say('Follow the dots!');
+  };
+}
 home();
 }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

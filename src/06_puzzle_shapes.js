@@ -130,7 +130,12 @@ function animatePic(name,stage){
 const SHAPE_LV=[['axolotl','fish','boat','cat'],['castle','butterfly','airplane'],['princess','elephant','unicorn'],['whale','swan','turtle'],['dragon','mermaid','carriage'],null];
 let shapeBag=[],shapeLv=0;
 function shapes(){
-  const L=D.shapes.lv;if(shapeLv!==L||!shapeBag.length){shapeLv=L;shapeBag=shuffle(SHAPE_LV[L-1]||Object.keys(PICS))}
+  const L=D.shapes.lv;
+  if(shapeThemeFilter&&shapeThemeFilter.pool?.length){
+    if(!shapeBag.length)shapeBag=shuffle([...shapeThemeFilter.pool]);
+  }else if(shapeLv!==L||!shapeBag.length){
+    shapeLv=L;shapeBag=shuffle(SHAPE_LV[L-1]||Object.keys(PICS));
+  }
   const n=shapeBag.pop(),pic=PICS[n];frame('shapes','<div class="stage"></div><div class="tray"></div>','--tray:31%');
   prompt(intro('shapes')+`Let us build ${/^[aeiou]/i.test(pic.say)?'an':'a'} ${pic.say}!`);
   puzzle({

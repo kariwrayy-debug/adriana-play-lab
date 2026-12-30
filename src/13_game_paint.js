@@ -104,11 +104,14 @@ const PAINT_PICS=[
   }
 ];
 
-let paintBag=[];
+let paintBag=[],paintNextIdx=null;
 function paint(){
-  if(!paintBag.length)paintBag=shuffle(PAINT_PICS.map((_,i)=>i));
-  // Show axolotl on very first visit!
-  let idx=D.paint.n===0?0:paintBag.pop();
+  let idx;
+  if(paintNextIdx!==null){idx=paintNextIdx;paintNextIdx=null}
+  else{
+    if(!paintBag.length)paintBag=shuffle(PAINT_PICS.map((_,i)=>i));
+    idx=D.paint.n===0?0:paintBag.pop();
+  }
   const P=PAINT_PICS[idx];
   const filled=new Set();
   let cur=0,miss=0,over=false;

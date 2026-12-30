@@ -348,6 +348,21 @@ function playroom(){
       ${lvBadge(1140,596,'bridge','#2f8bdb')}
     </g>
 
+    <!-- === 10. TRACING STUDIO: Cozy Dotted Chalkboard / Crayon Board (Center-Left Wall) === -->
+    <g class="toy" data-hub="trace" role="button" aria-label="Tracing studio">
+      <g filter="url(#picS)">
+        <rect x="320" y="362" width="142" height="114" rx="18" fill="#7ec4ff"/>
+        <rect x="331" y="373" width="120" height="92" rx="12" fill="#f7fbff"/>
+      </g>
+      <path d="M362 444L391 388L420 444M373 424H409" fill="none" stroke="#8a4fe0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 14"/>
+      <circle cx="362" cy="444" r="7" fill="#ffc928" stroke="#fff" stroke-width="2"/>
+      <g transform="translate(442 448) rotate(-28)">
+        <rect x="-4" y="-30" width="8" height="28" rx="3" fill="#ff66a3"/>
+        <path d="M-4 0l4 9l4-9z" fill="#ffcf9e"/>
+      </g>
+      ${lvBadge(454,368,'trace','#2f8bff')}
+    </g>
+
     <!-- === LIVING DRAGGABLE PLAYROOM FRIENDS (center rug!) === -->
     <g id="room-friends">
       <!-- Pink Axolotl companion -->
@@ -398,12 +413,14 @@ function playroom(){
     fx.sparkle();playroom();
   });
 
-  $$('[data-go]',room).forEach(el=>{
+  $$('[data-go],[data-hub]',room).forEach(el=>{
     tap(el,()=>{
       fx.pop();
-      const g=el.dataset.go;
+      const g=el.dataset.hub||el.dataset.go;
       el.classList.remove('toy-pop');void el.getBoundingClientRect();el.classList.add('toy-pop');
-      setTimeout(()=>g==='book'?book():GAMES[g].run(),140);
+      const mapHub={rocket:'build',shapes:'build',code:'trail'};
+      const dest=mapHub[g]||g;
+      setTimeout(()=>dest==='book'?book():(HUBS[dest]?openHub(dest):GAMES[dest].run()),140);
     });
   });
 
