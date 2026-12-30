@@ -2677,37 +2677,21 @@ const HUBS={
   },
 
   jigsaw(){
-    clear();
-    document.body.style.background='#e8f4ff';
-    app.className='hub';
     const pieces=[4,6,9,12][D.jigsaw.lv-1]||4;
-    app.innerHTML=`
-      <header>
-        <button class="ico homeb" aria-label="Home">${ICON.home}</button>
-        <div class="mid"><h1>Animal Puzzles</h1></div>
-        <button class="lvl" aria-label="Level ${D.jigsaw.lv}"><b>${D.jigsaw.lv}</b><i>${pieces}🧩</i></button>
-        <button class="ico pip" aria-label="Hear it again">${pip()}</button>
-        ${soundBtn()}
-      </header>
-      <div class="scroll"><div class="hub-grid jig-hub-grid">
-        ${JIGSAW_SCENES.map((sc,i)=>{
-          const done=D.book.jigsaw.includes(sc.id);
-          return `<button class="hub-card chunk popin" data-id="${sc.id}" style="background:${sc.bg};animation-delay:${i*40}ms" aria-label="${sc.say}">
-            ${done?'<span class="hub-done" aria-hidden="true">★</span>':''}
-            <div class="hub-art">${svg('0 0 300 300',sc.art)}</div>
-            <b class="hub-label">${sc.say}</b>
-          </button>`;
-        }).join('')}
-      </div></div>`;
-    wireTop();
-    tap($('.homeb'),()=>{fx.pop();home()});
-    tap($('.lvl'),()=>{fx.pop();levelMap('jigsaw')});
-    $$('.hub-card').forEach(el=>tap(el,()=>{
-      fx.pop();
-      const id=el.dataset.id;
-      setTimeout(()=>jigsaw(id),110);
-    }));
-    S.prompt='Pick an animal puzzle!';
+    hubScreen(`Jigsaw Puzzles · ${pieces} pcs`,'#e8f4ff',[
+      {label:'Animal Friends',bg:'#ffe4f1',
+        art:svg('0 0 300 300',JIGSAW_SCENES.find(s=>s.id==='axolotl').art),
+        go:()=>jigsawStart('animals')},
+      {label:'Space Adventures',bg:'#232973',ink:'#fff',
+        art:svg('0 0 300 300',JIGSAW_SCENES.find(s=>s.id==='moon').art),
+        go:()=>jigsawStart('space')},
+      {label:'Princess Kingdom',bg:'#f3e6ff',
+        art:svg('0 0 300 300',JIGSAW_SCENES.find(s=>s.id==='castle').art),
+        go:()=>jigsawStart('kingdom')},
+      {label:'Surprise Mix',bg:'#fff4cf',
+        art:svg('0 0 300 300',`<g transform="translate(4 4) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='unicorn').art}</g><g transform="translate(152 4) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='saturn').art}</g><g transform="translate(4 152) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='mermaid').art}</g><g transform="translate(152 152) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='castle').art}</g>`),
+        go:()=>jigsawStart('mix')}
+    ],'Pick a puzzle theme!');
   },
 
   trail(){
@@ -3037,8 +3021,90 @@ const JIGSAW_SCENES=[
       <circle cx="250" cy="86" r="14" fill="#e6ffff" opacity=".85"/>
       <circle cx="232" cy="142" r="8" fill="#e6ffff" opacity=".8"/>
       <g transform="translate(32 22) scale(.79)">${artOf(PICS.mermaid)}</g>`
+  },
+  // === Space Adventures bucket ===
+  {
+    id:'moon',say:'Moon Landing',bg:'#1d2260',
+    art:`
+      <rect width="300" height="300" fill="#1d2260"/>
+      <g fill="#ffe88a">${[[38,44,4],[96,28,3],[252,52,4.5],[270,136,3],[44,148,3.5],[188,42,3],[136,96,2.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      <ellipse cx="150" cy="276" rx="176" ry="64" fill="#d8d4ea"/>
+      <circle cx="86" cy="264" r="14" fill="#bcb7d6"/><circle cx="212" cy="258" r="18" fill="#bcb7d6"/>
+      <g transform="translate(178 28) scale(.62)">${planetArt('Saturn')}</g>
+      <g transform="translate(28 52) rotate(-14 60 80) scale(.62)"><path class="flame" d="M124 254Q150 326 176 254z" fill="#ff9d2e"/>${artOf(SHIPS[0])}</g>`
+  },
+  {
+    id:'saturn',say:'Saturn Rings',bg:'#2a235e',
+    art:`
+      <rect width="300" height="300" fill="#2a235e"/>
+      <g fill="#fff6cf">${[[36,64,3],[252,50,4],[228,236,3.5],[58,240,3],[146,32,2.5],[268,158,3],[44,168,2.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      <g transform="translate(50 48) scale(1.25)">${planetArt('Saturn')}</g>`
+  },
+  {
+    id:'planets',say:'Planet Friends',bg:'#1b2a66',
+    art:`
+      <rect width="300" height="300" fill="#1b2a66"/>
+      <g fill="#ffe88a">${[[34,42,3],[156,28,4],[264,66,3],[52,258,3],[242,246,4],[138,162,2.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      <g transform="translate(16 42) scale(.78)">${planetArt('Mars')}</g>
+      <g transform="translate(148 36) scale(.86)">${planetArt('Jupiter')}</g>
+      <g transform="translate(88 158) scale(.74)">${planetArt('Uranus')}</g>`
+  },
+  {
+    id:'blastoff',say:'Space Rocket',bg:'#222a78',
+    art:`
+      <rect width="300" height="300" fill="#222a78"/>
+      <g fill="#ffe88a">${[[46,56,4],[250,44,3],[62,188,3],[236,196,4],[260,122,2.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      <circle cx="242" cy="70" r="24" fill="#e9e6f5"/>
+      <g transform="translate(54 24) scale(.64)"><path class="flame" d="M124 254Q150 326 176 254z" fill="#ff9d2e"/>${artOf(SHIPS[2])}</g>`
+  },
+  // === Princess Kingdom bucket ===
+  {
+    id:'castle',say:'Princess Castle',bg:'#aee2ff',
+    art:`
+      <rect width="300" height="300" fill="#aee2ff"/>
+      <g fill="none" stroke-width="11" opacity=".85">${['#ff6f69','#ffa84d','#ffe27a','#7ccf6b','#5cb8ff','#a47ef5'].map((c,i)=>`<path d="M${28+i*11} 230A${122-i*11} ${122-i*11} 0 0 1 ${272-i*11} 230" stroke="${c}"/>`).join('')}</g>
+      <ellipse cx="150" cy="276" rx="190" ry="62" fill="#78cf69"/>
+      <circle cx="56" cy="68" r="24" fill="#fff"/><circle cx="78" cy="60" r="20" fill="#fff"/><circle cx="96" cy="70" r="18" fill="#fff"/>
+      <g transform="translate(46 42) scale(.74)">${artOf(PICS.castle)}</g>`
+  },
+  {
+    id:'princess',say:'Royal Princess',bg:'#ffe3f1',
+    art:`
+      <rect width="300" height="300" fill="#ffe3f1"/>
+      <circle cx="58" cy="70" r="28" fill="#fff" opacity=".6"/><circle cx="244" cy="96" r="36" fill="#fff" opacity=".55"/>
+      <g fill="#ffc928">${[[56,144,4],[238,54,5],[248,196,4],[72,226,4.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      <g transform="translate(30 22) scale(.82)">${artOf(PICS.princess)}</g>`
+  },
+  {
+    id:'carriage',say:'Royal Carriage',bg:'#f3e6ff',
+    art:`
+      <rect width="300" height="300" fill="#f3e6ff"/>
+      <rect y="236" width="300" height="64" fill="#8fd67c"/>
+      <circle cx="242" cy="56" r="28" fill="#ffe27a"/>
+      <g transform="translate(32 24) scale(.8)">${artOf(PICS.carriage)}</g>`
+  },
+  {
+    id:'crown',say:'Crown Jewels',bg:'#fff0d6',
+    art:`
+      <rect width="300" height="300" fill="#fff0d6"/>
+      <circle cx="150" cy="150" r="110" fill="#ffe4f2" opacity=".7"/>
+      <g transform="translate(32 24) scale(2.35)">${TILE.crown}</g>`
   }
 ];
+
+const JIGSAW_BUCKETS={
+  animals:['axolotl','unicorn','cat','whale','turtle','butterfly','swan','elephant','dragon','mermaid'],
+  space:['moon','saturn','planets','blastoff'],
+  kingdom:['castle','princess','carriage','crown'],
+  mix:JIGSAW_SCENES.map(s=>s.id)
+};
+let jigBucket='animals',jigBag=[];
+
+function jigsawStart(bucket='animals'){
+  jigBucket=bucket;
+  jigBag=shuffle([...(JIGSAW_BUCKETS[bucket]||JIGSAW_BUCKETS.animals)]);
+  jigsaw();
+}
 
 /* Build a real interlocking jigsaw piece SVG path for cell (c,r) in a cols x rows grid on 300x300 */
 function jigsawPath(c,r,cols,rows,hTabs,vTabs){
@@ -3071,9 +3137,12 @@ function jigsaw(sceneId){
   const L=D.jigsaw.lv;
   const cols=L===1?2:L>=4?4:3;
   const rows=L>=3?3:2;
-  const pickId=sceneId||jigsawNextId;jigsawNextId=null;
-  const curIdx=Math.max(0,JIGSAW_SCENES.findIndex(s=>s.id===pickId));
-  const scene=pickId?JIGSAW_SCENES[curIdx]:pick(JIGSAW_SCENES);
+  let pickId=sceneId||jigsawNextId;jigsawNextId=null;
+  if(!pickId){
+    if(!jigBag.length)jigBag=shuffle([...(JIGSAW_BUCKETS[jigBucket]||JIGSAW_BUCKETS.animals)]);
+    pickId=jigBag.pop();
+  }
+  const scene=JIGSAW_SCENES.find(s=>s.id===pickId)||JIGSAW_SCENES[0];
   const w=300/cols,h=300/rows;
 
   const hTabs=Array.from({length:rows-1},()=>Array.from({length:cols},()=>Math.random()<.5?1:-1));
@@ -3148,8 +3217,7 @@ function jigsaw(sceneId){
       over=true;S.hint=null;
       found('jigsaw',scene.id);
       drawBoard();
-      const nextScene=JIGSAW_SCENES[(JIGSAW_SCENES.indexOf(scene)+1)%JIGSAW_SCENES.length];
-      win('jigsaw',{miss,fact:`You finished ${scene.say}!`,next:()=>jigsaw(nextScene.id),extra:'build',pause:2200});
+      win('jigsaw',{miss,fact:`You finished ${scene.say}!`,next:()=>jigsaw(),extra:'build',pause:2200});
     }
   }
 

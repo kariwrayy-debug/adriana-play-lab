@@ -117,37 +117,21 @@ const HUBS={
   },
 
   jigsaw(){
-    clear();
-    document.body.style.background='#e8f4ff';
-    app.className='hub';
     const pieces=[4,6,9,12][D.jigsaw.lv-1]||4;
-    app.innerHTML=`
-      <header>
-        <button class="ico homeb" aria-label="Home">${ICON.home}</button>
-        <div class="mid"><h1>Animal Puzzles</h1></div>
-        <button class="lvl" aria-label="Level ${D.jigsaw.lv}"><b>${D.jigsaw.lv}</b><i>${pieces}🧩</i></button>
-        <button class="ico pip" aria-label="Hear it again">${pip()}</button>
-        ${soundBtn()}
-      </header>
-      <div class="scroll"><div class="hub-grid jig-hub-grid">
-        ${JIGSAW_SCENES.map((sc,i)=>{
-          const done=D.book.jigsaw.includes(sc.id);
-          return `<button class="hub-card chunk popin" data-id="${sc.id}" style="background:${sc.bg};animation-delay:${i*40}ms" aria-label="${sc.say}">
-            ${done?'<span class="hub-done" aria-hidden="true">★</span>':''}
-            <div class="hub-art">${svg('0 0 300 300',sc.art)}</div>
-            <b class="hub-label">${sc.say}</b>
-          </button>`;
-        }).join('')}
-      </div></div>`;
-    wireTop();
-    tap($('.homeb'),()=>{fx.pop();home()});
-    tap($('.lvl'),()=>{fx.pop();levelMap('jigsaw')});
-    $$('.hub-card').forEach(el=>tap(el,()=>{
-      fx.pop();
-      const id=el.dataset.id;
-      setTimeout(()=>jigsaw(id),110);
-    }));
-    S.prompt='Pick an animal puzzle!';
+    hubScreen(`Jigsaw Puzzles · ${pieces} pcs`,'#e8f4ff',[
+      {label:'Animal Friends',bg:'#ffe4f1',
+        art:svg('0 0 300 300',JIGSAW_SCENES.find(s=>s.id==='axolotl').art),
+        go:()=>jigsawStart('animals')},
+      {label:'Space Adventures',bg:'#232973',ink:'#fff',
+        art:svg('0 0 300 300',JIGSAW_SCENES.find(s=>s.id==='moon').art),
+        go:()=>jigsawStart('space')},
+      {label:'Princess Kingdom',bg:'#f3e6ff',
+        art:svg('0 0 300 300',JIGSAW_SCENES.find(s=>s.id==='castle').art),
+        go:()=>jigsawStart('kingdom')},
+      {label:'Surprise Mix',bg:'#fff4cf',
+        art:svg('0 0 300 300',`<g transform="translate(4 4) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='unicorn').art}</g><g transform="translate(152 4) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='saturn').art}</g><g transform="translate(4 152) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='mermaid').art}</g><g transform="translate(152 152) scale(.48)">${JIGSAW_SCENES.find(s=>s.id==='castle').art}</g>`),
+        go:()=>jigsawStart('mix')}
+    ],'Pick a puzzle theme!');
   },
 
   trail(){
