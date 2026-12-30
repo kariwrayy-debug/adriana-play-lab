@@ -12,6 +12,8 @@ A full-screen touch STEM game for young children with seven leveled games:
 
 Includes **Pip** (built-in Web Speech voice guidance), synthesized Web Audio sound effects, a **Discovery Book**, on-device `localStorage` progress, and a math-locked **For grown-ups** page.
 
+Phones and tablets always play sideways: held upright, the page turns itself a quarter turn (`size()` in `01_core.js`). Game code must therefore read positions through `touchAt()`, `boxOf()`, `W` and `H`, never straight from the browser. Each menu card climbs its own ladder of levels (`LADDER` in `14_hubs.js`).
+
 ## Structure
 
 - `src/` — Modular CSS and JS files (one per game/subsystem)

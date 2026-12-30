@@ -119,6 +119,7 @@ def scan_js(code: str):
                         k += 2
                         continue
                     if rc == "\n":
+                        i += 1  # not a regex after all (a division): step over it and carry on
                         break
                     if rc == "[":
                         in_class = True
