@@ -240,6 +240,7 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 .trace-skip{background:var(--go);box-shadow:0 9px 0 var(--go2),inset 0 5px 0 #83cb7e}.trace-skip svg{width:70%;height:58%}
 .trace-label{font-size:clamp(32px,7vmin,58px);font-weight:900;color:var(--ink);background:var(--cream);border-radius:28px;box-shadow:0 8px 0 var(--edge);padding:.1em .5em;min-width:80px;text-align:center}
 .low .hub-grid{grid-template-columns:repeat(var(--lcols,3),minmax(0,1fr))}.low .hub-card{padding:8px}
+.hub-grid.five,.low .hub-grid.five{grid-template-columns:repeat(6,minmax(0,1fr))}.five .hub-card{grid-column:span 2}.five .hub-card:nth-child(4){grid-column:2/span 2} /* three on top, two in the middle below */
 .jig-hub-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(150px,22vw,220px),1fr));padding:6px 4px 28px}
 .jig-hub-grid .hub-card{position:relative;aspect-ratio:1/1.06;padding:10px 10px 12px}
 .hub-done{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#5cb35f;color:var(--cream);font-size:22px;display:grid;place-items:center;box-shadow:0 4px 0 #37864a;z-index:2}
@@ -2391,9 +2392,6 @@ function playroom(){
   /* --- on the floor --- */
   const codeToy=`<g class="toy" data-go="code" role="button" aria-label="Code the path">${form(rr(46,612,262,122,26),'#5fa856',-2,-9)}${[[62,626,0],[142,626,1],[222,626,0],[62,676,1],[142,676,0],[222,676,1]].map(([x,y,k])=>flat(rr(x,y,72,42,11),k?'#8fcc7d':'#a9dc96')).join('')}
       ${line('M226 647H270M256 634l15 13-15 13','#fffaf0',9)}${starP(258,698,.62)}<g transform="translate(58 588) scale(1.24)"><g class="bob">${TILE.unicorn}</g></g></g>`;
-  const bridgeToy=`<g class="toy" data-go="bridge" role="button" aria-label="Bridge builder">${form('M894 696C892 664 936 658 976 662C1040 650 1120 652 1158 668C1184 682 1180 722 1148 732C1080 744 960 744 916 732C900 726 894 712 894 696z','#4aa8e8',-2,-9)}${line('M930 706q12-8 24 0t24 0M1082 716q12-8 24 0t24 0','#a5d8f3',6)}
-      ${form(rr(956,644,24,66,7),'#9a97ad',-4,0)}${form(rr(1086,644,24,66,7),'#9a97ad',-4,0)}${line('M940 640L972 594L1004 640M1062 640L1094 594L1126 640','#ef5b4c',12)}
-      <g transform="translate(1090 546) scale(-1.06 1.06)">${TILE.elephant}</g>${flat(rr(900,644,268,24,9),'#a5673f')}${flat(rr(900,638,268,22,9),'#d99c64')}${line('M960 642v14M1022 642v14M1084 642v14M1140 642v14M924 642v14','#b97b45',4)}</g>`;
 
   /* --- the friends --- */
   const doll=(n,def,k,art,delay='')=>`<g class="doll" data-doll="${n}" transform="translate(${roomFriendPos(n,def).join(' ')})"><ellipse cx="0" cy="35" rx="${44*k}" ry="${11*k}" fill="#5a1f3c" opacity=".18"/><g class="bob" ${delay}>${art}</g></g>`;
@@ -2413,7 +2411,7 @@ function playroom(){
   const roomSvg=`
   <svg id="room-svg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" aria-label="${KID}'s Playroom">
     <defs><radialGradient id="lampGlow"><stop offset="0%" stop-color="#fff0b0" stop-opacity="${roomNight?'.75':'.5'}"/><stop offset="100%" stop-color="#fff0b0" stop-opacity="0"/></radialGradient></defs>
-    ${shell}${shelf}${mathToy}${jigToy}${bookToy}${traceToy}${rocketToy}${chest}${patternToy}${scienceToy}${paintToy}${codeToy}${bridgeToy}
+    ${shell}${shelf}${mathToy}${jigToy}${bookToy}${traceToy}${rocketToy}${chest}${patternToy}${scienceToy}${paintToy}${codeToy}
     ${roomNight?'<rect x="-1400" y="-1500" width="4000" height="3600" fill="#262a72" opacity=".46" pointer-events="none"/>':flat('M500 600L700 600L800 760H420z','#fff6c8','opacity=".2" pointer-events="none"')}
     ${windowToy}${lights}${sign}${radio}${friends}
   </svg>`;
@@ -2479,7 +2477,7 @@ function playroom(){
       const pt=svgPt(e),dx=pt[0]-startPt[0],dy=pt[1]-startPt[1];
       if(Math.hypot(dx,dy)>8)moved=true;
       if(moved){
-        const nx=Math.max(120,Math.min(1080,orig[0]+dx));
+        const nx=Math.max(120,Math.min(1130,orig[0]+dx));
         const ny=Math.max(480,Math.min(705,orig[1]+dy));
         doll.setAttribute('transform',`translate(${nx} ${ny})`);
       }
@@ -2731,7 +2729,7 @@ function hubScreen(title,bg,cards,promptText=''){
       <button class="ico pip" aria-label="Hear it again">${pip()}</button>
       ${soundBtn()}
     </header>
-    <div class="hub-grid ${cards.length<=3?'few':''}" style="--hcols:${cols};--lcols:${cards.length<5?cards.length:3}">
+    <div class="hub-grid ${cards.length<=3?'few':cards.length===5?'five':''}" style="--hcols:${cols};--lcols:${cards.length<5?cards.length:3}">
       ${cards.map((c,i)=>`
         <button class="hub-card chunk popin" data-i="${i}" style="background:${c.bg};--edge:${deep(c.bg,1.35)};animation-delay:${i*55}ms" aria-label="${c.label}">
           <svg class="hub-hill" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q26-6 54 9T100 6V40H0z" fill="${deep(c.bg,.35)}"/><path d="M0 26Q30 12 62 22T100 20V40H0z" fill="${deep(c.bg,.7)}"/></svg>
@@ -2830,7 +2828,10 @@ const HUBS={
         go:()=>shapesThemed('kingdom',['princess','castle','carriage','unicorn','dragon'])},
       {label:'Animals & Sky',bg:'#b5e0a0',
         art:svg('0 0 300 280',heroArt('butterfly')),
-        go:()=>shapesThemed('animals',['cat','elephant','butterfly','airplane','boat'])}
+        go:()=>shapesThemed('animals',['cat','elephant','butterfly','airplane','boat'])},
+      {label:'River Bridge',bg:'#ffc9b0',
+        art:svg('0 0 240 190',`${form(oval(120,158,108,24),'#4aa8e8',0,-6)}${form(rr(50,122,20,44,6),'#9a97ad',-3,0)}${form(rr(170,122,20,44,6),'#9a97ad',-3,0)}${line('M32 112L62 70L92 112M148 112L178 70L208 112','#ef5b4c',11)}<g transform="translate(70 12) scale(1.02)">${TILE.elephant}</g>${flat(rr(14,114,212,20,8),'#a5673f')}${flat(rr(14,109,212,19,8),'#d99c64')}`),
+        go:()=>bridge()}
     ],'Pick an adventure to build!');
   },
 
@@ -2873,13 +2874,10 @@ const HUBS={
   },
 
   trail(){
-    hubScreen('Trails & Bridges','#e8f7e4',[
+    hubScreen('Trails','#e8f7e4',[
       {label:'Unicorn Trail',bg:'#f8aac6',
         art:svg('0 0 220 180',`<g transform="translate(10 26) scale(1.25)">${TILE.unicorn}</g>${line('M144 100h48m-17-17l18 17-18 17','#fffaf0',14)}`),
         go:()=>climb('code','unicorn',code)},
-      {label:'River Bridge',bg:'#ffd98a',
-        art:svg('0 0 240 190',`${form(oval(120,158,108,24),'#4aa8e8',0,-6)}${form(rr(50,122,20,44,6),'#9a97ad',-3,0)}${form(rr(170,122,20,44,6),'#9a97ad',-3,0)}${line('M32 112L62 70L92 112M148 112L178 70L208 112','#ef5b4c',11)}<g transform="translate(70 12) scale(1.02)">${TILE.elephant}</g>${flat(rr(14,114,212,20,8),'#a5673f')}${flat(rr(14,109,212,19,8),'#d99c64')}`),
-        go:()=>bridge()},
       {label:'Ladybug Garden',bg:'#9fdcd2',
         art:svg('0 0 220 180',`<g transform="translate(16 26) scale(1.25)">${TILE.flower}</g><g transform="translate(150 112) rotate(-24) scale(1.25)">${ladybugArt}</g>`),
         go:()=>climb('code','garden',code)}
