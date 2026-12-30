@@ -21,6 +21,7 @@ JS_MODULES = [
     "13_game_paint.js",
     "14_hubs.js",
     "15_game_trace.js",
+    "16_game_jigsaw.js",
 ]
 
 HEAD = """<!DOCTYPE html>

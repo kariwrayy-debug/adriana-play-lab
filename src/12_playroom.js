@@ -183,18 +183,20 @@ function playroom(){
         </g>`).join('')}
     </g>
 
-    <!-- === 1. SHAPE PICTURES: Framed Pink Axolotl Painting (Top Left Wall) === -->
-    <g class="toy" data-go="shapes" role="button" aria-label="Shape pictures">
+    <!-- === 1. JIGSAW PUZZLES: Framed Interlocking Axolotl Puzzle (Top Left Wall) === -->
+    <g class="toy" data-hub="jigsaw" role="button" aria-label="Jigsaw puzzles">
       <rect x="64" y="116" width="218" height="170" rx="22" fill="#ff8466" filter="url(#picS)"/>
       <rect x="76" y="128" width="194" height="146" rx="14" fill="#ffeaf3"/>
       <g clip-path="url(#axoClip)">
         <circle cx="110" cy="158" r="14" fill="#dff8ff" opacity=".8"/>
         <circle cx="242" cy="166" r="10" fill="#dff8ff" opacity=".8"/>
         <g transform="translate(88 122) scale(.56)">${artOf(PICS.axolotl)}</g>
+        <!-- Crisp puzzle-piece seams so she instantly recognizes it as Jigsaw Puzzles! -->
+        <path d="M173 128v46c18 0 18 28 0 28v72M76 201h68c0-18 28-18 28 0h98" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".92"/>
       </g>
       <circle cx="173" cy="106" r="5" fill="#b97d49"/>
       <path d="M173 106L122 118M173 106L224 118" stroke="#d8c3ab" stroke-width="2.5"/>
-      ${lvBadge(274,124,'shapes','#ff6446')}
+      ${lvBadge(274,124,'jigsaw','#ff6446')}
     </g>
 
     <!-- === 2. MATH BLOCKS: Sturdy Wooden Shelf with Full-Height Numberblocks (Mid Left) === -->

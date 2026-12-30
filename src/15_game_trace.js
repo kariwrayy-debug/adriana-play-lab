@@ -143,3 +143,4 @@ function trace(mode='numbers'){
     say('Follow the dots!');
   };
 }
+

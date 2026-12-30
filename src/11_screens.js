@@ -77,7 +77,9 @@ const GAMES={
  paint:{name:'Color by number',per:3,max:3,bg:'#ffe8f3',run:paint,teach:'Number recognition, color matching, visual scanning, and fine-motor precision.',real:'draw a simple flower with numbers 1, 2, 3 and color it together.',
   say:['Tap a color number, then tap the matching spot!','Let us paint a new friend!','Match every number to bring the picture to life!']},
  trace:{name:'Tracing studio',per:3,max:3,bg:'#eef7ff',run:()=>trace('numbers'),teach:'Pre-writing strokes, fine-motor control, and recognizing numbers, letters, and shapes.',real:'trace big letters in a tray of salt or shaving cream!',
-  say:['Start at the yellow star and follow the dots!','Great tracing! Try the next one!','You are a tracing superstar!']}
+  say:['Start at the yellow star and follow the dots!','Great tracing! Try the next one!','You are a tracing superstar!']},
+ jigsaw:{name:'Jigsaw puzzles',per:3,max:3,bg:'#e8f4ff',run:()=>jigsaw(),teach:'Spatial reasoning, matching edges and curves, and part-to-whole visual thinking.',real:'do a real wooden or cardboard puzzle together and sort the corner pieces first!',
+  say:['Drag each puzzle piece to its spot!','More pieces this time!','A big puzzle challenge!']}
 };
 function home(){
   playroom();

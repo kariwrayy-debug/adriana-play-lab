@@ -116,6 +116,16 @@ const HUBS={
     ],'Pick what you want to trace!');
   },
 
+  jigsaw(){
+    hubScreen('Jigsaw Puzzles','#e8f4ff',JIGSAW_SCENES.map(sc=>({
+      label:sc.say,
+      bg:sc.bg,
+      ink:sc.id==='moon'?'#fff':INK,
+      art:svg('0 0 300 300',sc.art),
+      go:()=>jigsaw(sc.id)
+    })),'Pick a puzzle to put together!');
+  },
+
   trail(){
     hubScreen('Trails & Bridges','#e8f7e4',[
       {label:'Unicorn Trail',bg:'#d9f5d2',
