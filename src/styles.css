@@ -204,3 +204,7 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 .trace-skip{background:var(--go);box-shadow:0 8px 0 #1e8a3f}.trace-skip svg{width:70%;height:58%}
 .trace-label{font-size:clamp(32px,7vmin,58px);font-weight:900;color:#fff;-webkit-text-stroke:3px rgba(42,35,80,.3);paint-order:stroke fill;min-width:80px;text-align:center}
 @media (orientation:landscape) and (max-height:560px){.hub-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+.jig-hub-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(150px,22vw,220px),1fr));padding:6px 4px 28px}
+.jig-hub-grid .hub-card{position:relative;aspect-ratio:1/1.06;padding:10px 10px 12px}
+.hub-done{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#ffc928;color:#fff;font-size:22px;display:grid;place-items:center;box-shadow:0 3px 0 #c98a00;z-index:2}
+.lvl i{font-style:normal;font-weight:900;font-size:clamp(14px,2.8vmin,22px)}

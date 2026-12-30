@@ -6,7 +6,7 @@ const BLANK={lv:1,top:1,st:0,n:0,ok:0,hints:0,miss:{}};
 const D=store.get('save',{});
 const IDS=['math','science','shapes','patterns','rocket','code','bridge','paint','trace','jigsaw'];
 for(const g of IDS)D[g]=Object.assign({},BLANK,{miss:{}},D[g]);
-D.book=Object.assign({science:[],planets:[],shapes:[]},D.book);
+D.book=Object.assign({science:[],planets:[],shapes:[],jigsaw:[]},D.book);
 const save=()=>store.set('save',D);
 const found=(tab,n)=>{if(!D.book[tab].includes(n)){D.book[tab].push(n);save();return true}return false};
 

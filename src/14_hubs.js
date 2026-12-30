@@ -117,13 +117,37 @@ const HUBS={
   },
 
   jigsaw(){
-    hubScreen('Jigsaw Puzzles','#e8f4ff',JIGSAW_SCENES.map(sc=>({
-      label:sc.say,
-      bg:sc.bg,
-      ink:sc.id==='moon'?'#fff':INK,
-      art:svg('0 0 300 300',sc.art),
-      go:()=>jigsaw(sc.id)
-    })),'Pick a puzzle to put together!');
+    clear();
+    document.body.style.background='#e8f4ff';
+    app.className='hub';
+    const pieces=[4,6,9,12][D.jigsaw.lv-1]||4;
+    app.innerHTML=`
+      <header>
+        <button class="ico homeb" aria-label="Home">${ICON.home}</button>
+        <div class="mid"><h1>Animal Puzzles</h1></div>
+        <button class="lvl" aria-label="Level ${D.jigsaw.lv}"><b>${D.jigsaw.lv}</b><i>${pieces}🧩</i></button>
+        <button class="ico pip" aria-label="Hear it again">${pip()}</button>
+        ${soundBtn()}
+      </header>
+      <div class="scroll"><div class="hub-grid jig-hub-grid">
+        ${JIGSAW_SCENES.map((sc,i)=>{
+          const done=D.book.jigsaw.includes(sc.id);
+          return `<button class="hub-card chunk popin" data-id="${sc.id}" style="background:${sc.bg};animation-delay:${i*40}ms" aria-label="${sc.say}">
+            ${done?'<span class="hub-done" aria-hidden="true">★</span>':''}
+            <div class="hub-art">${svg('0 0 300 300',sc.art)}</div>
+            <b class="hub-label">${sc.say}</b>
+          </button>`;
+        }).join('')}
+      </div></div>`;
+    wireTop();
+    tap($('.homeb'),()=>{fx.pop();home()});
+    tap($('.lvl'),()=>{fx.pop();levelMap('jigsaw')});
+    $$('.hub-card').forEach(el=>tap(el,()=>{
+      fx.pop();
+      const id=el.dataset.id;
+      setTimeout(()=>jigsaw(id),110);
+    }));
+    S.prompt='Pick an animal puzzle!';
   },
 
   trail(){

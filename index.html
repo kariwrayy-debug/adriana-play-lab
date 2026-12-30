@@ -221,6 +221,10 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 .trace-skip{background:var(--go);box-shadow:0 8px 0 #1e8a3f}.trace-skip svg{width:70%;height:58%}
 .trace-label{font-size:clamp(32px,7vmin,58px);font-weight:900;color:#fff;-webkit-text-stroke:3px rgba(42,35,80,.3);paint-order:stroke fill;min-width:80px;text-align:center}
 @media (orientation:landscape) and (max-height:560px){.hub-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+.jig-hub-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(150px,22vw,220px),1fr));padding:6px 4px 28px}
+.jig-hub-grid .hub-card{position:relative;aspect-ratio:1/1.06;padding:10px 10px 12px}
+.hub-done{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#ffc928;color:#fff;font-size:22px;display:grid;place-items:center;box-shadow:0 3px 0 #c98a00;z-index:2}
+.lvl i{font-style:normal;font-weight:900;font-size:clamp(14px,2.8vmin,22px)}
 </style>
 </head>
 <body>
@@ -703,7 +707,7 @@ const BLANK={lv:1,top:1,st:0,n:0,ok:0,hints:0,miss:{}};
 const D=store.get('save',{});
 const IDS=['math','science','shapes','patterns','rocket','code','bridge','paint','trace','jigsaw'];
 for(const g of IDS)D[g]=Object.assign({},BLANK,{miss:{}},D[g]);
-D.book=Object.assign({science:[],planets:[],shapes:[]},D.book);
+D.book=Object.assign({science:[],planets:[],shapes:[],jigsaw:[]},D.book);
 const save=()=>store.set('save',D);
 const found=(tab,n)=>{if(!D.book[tab].includes(n)){D.book[tab].push(n);save();return true}return false};
 
@@ -1767,59 +1771,59 @@ function bridge(){
 /* =====================================================================
    Discovery book
    ===================================================================== */
-const tellMix=m=>`${m[0]===m[1]?`${m[0]} and more ${m[0]}`:`${m[0]} and ${m[1]}`} make ${m[2]}! ${m[3]}`;
-function book(tab='science'){
-  clear();document.body.style.background='#8a4fe0';app.className='book';
-  const T={science:[tile('steam'),MIX.map((m,i)=>[i,m[2],tile(m[2]),tellMix(m)])],planets:[svg('0 0 160 160',planetArt('Saturn')),TRIP.map(n=>[n,n,svg('0 0 160 160',planetArt(n)),(n==='Moon'?'The Moon. ':n+'. ')+FACTS[n].join(' ')])],shapes:[tile('castle'),Object.keys(PICS).map(n=>[n,PICS[n].say,svg('0 0 300 300',artOf(PICS[n])),`You built a ${PICS[n].say} with ${PICS[n].p.length} shapes!`])]};
-  app.innerHTML=`<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><div class="tabs">${Object.keys(T).map(t=>`<button data-t="${t}" class="${t===tab?'sel':''}" aria-label="${t}">${T[t][0]}</button>`).join('')}</div></div><button class="ico pip" aria-label="Hear it again">${pip()}</button>${soundBtn()}</header><div class="scroll"><div class="shelfs">${T[tab][1].map(([k,w,s],i)=>{const has=D.book[tab].includes(k);return `<button class="${has?'':'un'}" data-i="${i}" aria-label="${has?w:'Not found yet'}">${s}<b class="word">${has?w:'?'}</b></button>`}).join('')}</div></div>`;
-  wireTop();tap($('.homeb'),()=>{fx.pop();home()});$$('.tabs button').forEach(b=>tap(b,()=>{fx.pop();book(b.dataset.t)}));
-  $$('.shelfs button').forEach(b=>b.addEventListener('click',()=>{const r=T[tab][1][+b.dataset.i];if(D.book[tab].includes(r[0])){fx.note(+b.dataset.i%11);say(r[3])}else{fx.boop();say('You have not found this one yet!')}}));
-  const c=D.book[tab].length;prompt(c?`You have found ${c} ${tab==='science'?'science mixes':tab==='planets'?(c===1?'planet':'planets'):(c===1?'picture':'pictures')}! Tap one to hear about it.`:'Play the games to fill up your book!');
+const tellMix = m => `${m[0] === m[1] ? `${m[0]} and more ${m[0]}` : `${m[0]} and ${m[1]}`} make ${m[2]}! ${m[3]}`;
+function book(tab = 'science') {
+  clear(); document.body.style.background = '#8a4fe0'; app.className = 'book';
+  const T = { science: [tile('steam'), MIX.map((m, i) => [i, m[2], tile(m[2]), tellMix(m)])], planets: [svg('0 0 160 160', planetArt('Saturn')), TRIP.map(n => [n, n, svg('0 0 160 160', planetArt(n)), (n === 'Moon' ? 'The Moon. ' : n + '. ') + FACTS[n].join(' ')])], shapes: [tile('castle'), Object.keys(PICS).map(n => [n, PICS[n].say, svg('0 0 300 300', artOf(PICS[n])), `You built a ${PICS[n].say} with ${PICS[n].p.length} shapes!`])] };
+  app.innerHTML = `<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><div class="tabs">${Object.keys(T).map(t => `<button data-t="${t}" class="${t === tab ? 'sel' : ''}" aria-label="${t}">${T[t][0]}</button>`).join('')}</div></div><button class="ico pip" aria-label="Hear it again">${pip()}</button>${soundBtn()}</header><div class="scroll"><div class="shelfs">${T[tab][1].map(([k, w, s], i) => { const has = D.book[tab].includes(k); return `<button class="${has ? '' : 'un'}" data-i="${i}" aria-label="${has ? w : 'Not found yet'}">${s}<b class="word">${has ? w : '?'}</b></button>` }).join('')}</div></div>`;
+  wireTop(); tap($('.homeb'), () => { fx.pop(); home() }); $$('.tabs button').forEach(b => tap(b, () => { fx.pop(); book(b.dataset.t) }));
+  $$('.shelfs button').forEach(b => b.addEventListener('click', () => { const r = T[tab][1][+b.dataset.i]; if (D.book[tab].includes(r[0])) { fx.note(+b.dataset.i % 11); say(r[3]) } else { fx.boop(); say('You have not found this one yet!') } }));
+  const c = D.book[tab].length; prompt(c ? `You have found ${c} ${tab === 'science' ? 'science mixes' : tab === 'planets' ? (c === 1 ? 'planet' : 'planets') : (c === 1 ? 'picture' : 'pictures')}! Tap one to hear about it.` : 'Play the games to fill up your book!');
 }
 
 /* =====================================================================
    Grown-ups page
    ===================================================================== */
-function grown(){
-  clear();document.body.style.background='#fff';app.className='home';const a=int(6,9),b=int(6,9);let typed='';
-  app.innerHTML=`<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><h1>For grown-ups</h1></div></header><div class="lockbox"><p>${a} × ${b} = <span id="typed">?</span></p><div class="keys9">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}</div></div>`;
-  tap($('.homeb'),()=>{fx.pop();home()});$$('[data-k]').forEach(k=>tap(k,()=>{fx.pop();typed+=k.dataset.k;$('#typed').textContent=typed;if(typed.length===2){if(+typed===a*b)report();else{fx.boop();setTimeout(()=>{typed='';const t=$('#typed');if(t)t.textContent='?'},400)}}}));
+function grown() {
+  clear(); document.body.style.background = '#fff'; app.className = 'home'; const a = int(6, 9), b = int(6, 9); let typed = '';
+  app.innerHTML = `<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><h1>For grown-ups</h1></div></header><div class="lockbox"><p>${a} × ${b} = <span id="typed">?</span></p><div class="keys9">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-k="${n}">${n}</button>`).join('')}</div></div>`;
+  tap($('.homeb'), () => { fx.pop(); home() }); $$('[data-k]').forEach(k => tap(k, () => { fx.pop(); typed += k.dataset.k; $('#typed').textContent = typed; if (typed.length === 2) { if (+typed === a * b) report(); else { fx.boop(); setTimeout(() => { typed = ''; const t = $('#typed'); if (t) t.textContent = '?' }, 400) } } }));
 }
-function report(){
-  const any=IDS.some(g=>D[g].n);
-  const cfg=voiceCfg();
-  const vs=[...englishVoices()].filter(v=>voiceScore(v)>-100).sort((a,b)=>voiceScore(b)-voiceScore(a));
-  const opts=vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${(cfg.name?cfg.name===v.name:voice?.name===v.name)?'selected':''}>${v.name} (${v.lang})</option>`).join('');
-  app.innerHTML=`<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><h1>For grown-ups</h1></div></header><div class="scroll"><div class="folk">
+function report() {
+  const any = IDS.some(g => D[g].n);
+  const cfg = voiceCfg();
+  const vs = [...englishVoices()].filter(v => voiceScore(v) > -100).sort((a, b) => voiceScore(b) - voiceScore(a));
+  const opts = vs.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}" ${(cfg.name ? cfg.name === v.name : voice?.name === v.name) ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('');
+  app.innerHTML = `<header><button class="ico homeb" aria-label="Home">${ICON.home}</button><div class="mid"><h1>For grown-ups</h1></div></header><div class="scroll"><div class="folk">
   <h2>Pip's voice</h2>
-  <p><b>Studio voice active: ${typeof PIP_VOICE_NAME!=='undefined'?PIP_VOICE_NAME:'Aoede'}</b> (real recorded clips stored offline in this app — no robotic browser speech!).</p>
+  <p><b>Studio voice active: ${typeof PIP_VOICE_NAME !== 'undefined' ? PIP_VOICE_NAME : 'Aoede'}</b> (real recorded clips stored offline in this app — no robotic browser speech!).</p>
   <div class="vctrl">
     <button class="plain" id="vtest">Test Pip's voice</button>
-    <button class="plain ${cfg.on?'':'offb'}" id="vtoggle">${cfg.on?'Voice: On':'Voice: Off'}</button>
-    <button class="plain ${cfg.robot?'':'offb'}" id="vrobot">${cfg.robot?'Device fallback: On':'Device fallback: Off'}</button>
+    <button class="plain ${cfg.on ? '' : 'offb'}" id="vtoggle">${cfg.on ? 'Voice: On' : 'Voice: Off'}</button>
+    <button class="plain ${cfg.robot ? '' : 'offb'}" id="vrobot">${cfg.robot ? 'Device fallback: On' : 'Device fallback: Off'}</button>
   </div>
   <small style="display:block;color:#554e7d;margin-bottom:14px">With <b>Device fallback Off</b>, Pip only speaks the warm studio clips (never the robotic device voice). Turn it on if you want unrecorded dynamic questions read aloud.</small>
-  <div id="vfallback" style="display:${cfg.robot?'block':'none'}">
-    <div class="vctrl"><select id="vsel" aria-label="Voice">${opts||'<option value="">Device default</option>'}</select></div>
+  <div id="vfallback" style="display:${cfg.robot ? 'block' : 'none'}">
+    <div class="vctrl"><select id="vsel" aria-label="Voice">${opts || '<option value="">Device default</option>'}</select></div>
     <div class="vsliders">
       <label>Speed <span id="vrval">${Number(cfg.rate).toFixed(2)}</span><input id="vrate" type="range" min="0.80" max="1.15" step="0.02" value="${cfg.rate}"></label>
       <label>Pitch <span id="vpval">${Number(cfg.pitch).toFixed(2)}</span><input id="vpitch" type="range" min="0.85" max="1.20" step="0.02" value="${cfg.pitch}"></label>
     </div>
   </div>
   <h2>Progress</h2>
-  <p>${any?'“First try” counts rounds solved with no mistakes and no hints. Around 70 to 85% means the level is a good stretch. Above that, try moving up.':'Nothing played yet. Once she plays, you will see how each game is going here.'} Plus and minus change the level straight away, and progress is saved only on this device.</p>
-  ${IDS.map(g=>{const d=D[g],G=GAMES[g],hard=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);return `<div class="row"><div><b>${G.name}</b><small>${d.n?`${d.n} rounds, ${Math.round(d.ok/d.n*100)}% first try, ${d.hints} hint${d.hints===1?'':'s'}`:'Not played yet'}</small></div><div class="step"><button data-g="${g}" data-d="-1" aria-label="${G.name} level down">−</button><span>Level ${d.lv}</span><button data-g="${g}" data-d="1" aria-label="${G.name} level up">+</button></div><small style="grid-column:1/-1">${G.teach} <b style="font-size:15px">Away from the screen:</b> ${G.real}${hard.length?` <b style="font-size:15px">Worth practising:</b> ${hard.join(', ')}.`:''}</small></div>`}).join('')}
+  <p>${any ? '“First try” counts rounds solved with no mistakes and no hints. Around 70 to 85% means the level is a good stretch. Above that, try moving up.' : 'Nothing played yet. Once she plays, you will see how each game is going here.'} Plus and minus change the level straight away, and progress is saved only on this device.</p>
+  ${IDS.map(g => { const d = D[g], G = GAMES[g], hard = Object.entries(d.miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0]); return `<div class="row"><div><b>${G.name}</b><small>${d.n ? `${d.n} rounds, ${Math.round(d.ok / d.n * 100)}% first try, ${d.hints} hint${d.hints === 1 ? '' : 's'}` : 'Not played yet'}</small></div><div class="step"><button data-g="${g}" data-d="-1" aria-label="${G.name} level down">−</button><span>Level ${d.lv}</span><button data-g="${g}" data-d="1" aria-label="${G.name} level up">+</button></div><small style="grid-column:1/-1">${G.teach} <b style="font-size:15px">Away from the screen:</b> ${G.real}${hard.length ? ` <b style="font-size:15px">Worth practising:</b> ${hard.join(', ')}.` : ''}</small></div>` }).join('')}
   <h2>Reset</h2><p><button class="plain" id="wipe">Erase all progress</button></p></div></div>`;
-  tap($('.homeb'),()=>{fx.pop();home()});
-  const saveV=()=>{saveVoiceCfg(cfg);findVoice()};
-  $('#vsel').addEventListener('change',e=>{cfg.name=e.target.value;saveV();say(`Hi ${KID}! Let us play!`)});
-  $('#vtest').addEventListener('click',()=>{fx.pop();say(`Hi ${KID}! That was super sharp thinking! What do you want to play today?`)});
-  $('#vtoggle').addEventListener('click',e=>{cfg.on=!cfg.on;saveV();if(!cfg.on)hush();e.currentTarget.textContent=cfg.on?'Voice: On':'Voice: Off';e.currentTarget.classList.toggle('offb',!cfg.on)});
-  $('#vrobot').addEventListener('click',e=>{cfg.robot=!cfg.robot;saveV();e.currentTarget.textContent=cfg.robot?'Device fallback: On':'Device fallback: Off';e.currentTarget.classList.toggle('offb',!cfg.robot);$('#vfallback').style.display=cfg.robot?'block':'none'});
-  $('#vrate').addEventListener('input',e=>{cfg.rate=+e.target.value;$('#vrval').textContent=cfg.rate.toFixed(2);saveV()});
-  $('#vpitch').addEventListener('input',e=>{cfg.pitch=+e.target.value;$('#vpval').textContent=cfg.pitch.toFixed(2);saveV()});
-  $$('.step button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g,d=D[g],l=Math.max(1,Math.min(GAMES[g].max,d.lv+ +b.dataset.d));if(l!==d.lv){d.lv=l;d.top=Math.max(d.top,l);d.st=0;save()}b.parentNode.children[1].textContent='Level '+l}));
-  $('#wipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){for(const g of IDS)Object.assign(D[g],BLANK,{miss:{}});D.book={science:[],planets:[],shapes:[]};save();report()}else{b.dataset.sure=1;b.textContent='Tap again to erase everything'}});
+  tap($('.homeb'), () => { fx.pop(); home() });
+  const saveV = () => { saveVoiceCfg(cfg); findVoice() };
+  $('#vsel').addEventListener('change', e => { cfg.name = e.target.value; saveV(); say(`Hi ${KID}! Let us play!`) });
+  $('#vtest').addEventListener('click', () => { fx.pop(); say(`Hi ${KID}! That was super sharp thinking! What do you want to play today?`) });
+  $('#vtoggle').addEventListener('click', e => { cfg.on = !cfg.on; saveV(); if (!cfg.on) hush(); e.currentTarget.textContent = cfg.on ? 'Voice: On' : 'Voice: Off'; e.currentTarget.classList.toggle('offb', !cfg.on) });
+  $('#vrobot').addEventListener('click', e => { cfg.robot = !cfg.robot; saveV(); e.currentTarget.textContent = cfg.robot ? 'Device fallback: On' : 'Device fallback: Off'; e.currentTarget.classList.toggle('offb', !cfg.robot); $('#vfallback').style.display = cfg.robot ? 'block' : 'none' });
+  $('#vrate').addEventListener('input', e => { cfg.rate = +e.target.value; $('#vrval').textContent = cfg.rate.toFixed(2); saveV() });
+  $('#vpitch').addEventListener('input', e => { cfg.pitch = +e.target.value; $('#vpval').textContent = cfg.pitch.toFixed(2); saveV() });
+  $$('.step button').forEach(b => b.addEventListener('click', () => { const g = b.dataset.g, d = D[g], l = Math.max(1, Math.min(GAMES[g].max, d.lv + +b.dataset.d)); if (l !== d.lv) { d.lv = l; d.top = Math.max(d.top, l); d.st = 0; save() } b.parentNode.children[1].textContent = 'Level ' + l }));
+  $('#wipe').addEventListener('click', e => { const b = e.currentTarget; if (b.dataset.sure) { for (const g of IDS) Object.assign(D[g], BLANK, { miss: {} }); D.book = { science: [], planets: [], shapes: [] }; save(); report() } else { b.dataset.sure = 1; b.textContent = 'Tap again to erase everything' } });
 }
 
 /* =====================================================================
@@ -1844,32 +1848,32 @@ const GAMES={
   say:['Tap a color number, then tap the matching spot!','Let us paint a new friend!','Match every number to bring the picture to life!']},
  trace:{name:'Tracing studio',per:3,max:3,bg:'#eef7ff',run:()=>trace('numbers'),teach:'Pre-writing strokes, fine-motor control, and recognizing numbers, letters, and shapes.',real:'trace big letters in a tray of salt or shaving cream!',
   say:['Start at the yellow star and follow the dots!','Great tracing! Try the next one!','You are a tracing superstar!']},
- jigsaw:{name:'Jigsaw puzzles',per:3,max:3,bg:'#e8f4ff',run:()=>jigsaw(),teach:'Spatial reasoning, matching edges and curves, and part-to-whole visual thinking.',real:'do a real wooden or cardboard puzzle together and sort the corner pieces first!',
-  say:['Drag each puzzle piece to its spot!','More pieces this time!','A big puzzle challenge!']}
+ jigsaw:{name:'Jigsaw puzzles',per:3,max:4,bg:'#e8f4ff',run:()=>jigsaw(),teach:'Spatial reasoning, matching edges and curves, and part-to-whole visual thinking.',real:'do a real wooden or cardboard puzzle together and sort the corner pieces first!',
+  say:['Drag each puzzle piece to its spot!','Six pieces this time!','Nine pieces! You are getting so good!','Twelve pieces! A big puzzle challenge!']}
 };
-function home(){
+function home() {
   playroom();
 }
-function gridHome(){
-  clear();document.body.style.background='#fff';app.className='home';
-  const hill=(c,d)=>`<svg class="hill" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="${d}" fill="${c}"/></svg>`,h1='M0 14Q30-4 60 12T100 8V40H0z',h2='M0 8Q25 22 55 8T100 12V40H0z',t=(n,x,y,s,b=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><g ${b?'class="bob"':''}>${TILE[n]}</g></g>`;
-  const cards=[
-   ['math','#ffc928',hill('#f7a91c',h1),svg('0 0 240 190',[[1,6],[4,82],[5,158]].map(([n,x],i)=>`<g transform="translate(${x+16} 182) scale(.780)"><g class="bob" style="animation-delay:${i*-.7}s">${tower(n)}</g></g>`).join('')+'<path d="M66 104h22M77 93v22M143 98h20M143 110h20" stroke="#fff" stroke-width="7" stroke-linecap="round"/>','class="art"')],
-   ['science','#17a589',hill('#0f8a72',h2),svg('0 0 240 190',t('fire',2,62,.95,1)+t('water',142,62,.95,1)+t('steam',74,-4,.92)+'<path d="M120 108v32M104 124h32" stroke="#fff" stroke-width="10" stroke-linecap="round"/>','class="art"')],
-   ['shapes','#ff7757',hill('#e85a3c',h1),svg('0 0 300 270',`<g class="bob">${artOf(PICS.castle)}</g>`,'class="art"')],
-   ['patterns','#ff8fc0',hill('#f06aa6',h2),svg('0 0 240 190',[[0,0,0],[1,1,1],[0,0,0]].map((a,i)=>`<g transform="translate(${i*78-2} 40) scale(.9)"><g class="bob" style="animation-delay:${i*-.6}s">${lady(...a)}</g></g>`).join(''),'class="art"')],
-   ['rocket','#27307d',hill('#3d49a8','M0 20Q30 0 60 16T100 10V40H0z'),svg('0 0 240 190',`<g fill="#ffe27a"><circle cx="30" cy="40" r="4"/><circle cx="222" cy="136" r="4"/><circle cx="50" cy="112" r="3"/><circle cx="96" cy="14" r="3"/></g><g transform="translate(162 2) scale(.46)">${planetArt('Saturn')}</g><g transform="rotate(16 120 100) translate(28 4) scale(.62)"><g class="bob"><path class="flame" d="M124 254Q150 330 176 254z" fill="#ff8a1f"/>${artOf(SHIPS[0])}</g></g>`,'class="art"')],
-   ['code','#6fc35d',hill('#55ad45',h2),svg('0 0 240 190',t('castle',146,8,.9)+t('unicorn',4,84,.98,1)+'<path d="M108 150H190V112M172 128l18-20 18 20" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>','class="art"')],
-   ['bridge','#8fd3ff',hill('#2f8bdb',h1),svg('0 0 240 190',`<g transform="translate(152 40) scale(-.72 .72)">${TILE.elephant}</g><rect x="0" y="106" width="240" height="15" rx="4" fill="#c98a4b"/><path d="M60 102L90 60L120 102zM120 102L150 60L180 102z" fill="none" stroke="#ff4b3e" stroke-width="8" stroke-linejoin="round"/><rect x="52" y="121" width="17" height="60" fill="#8d95ab"/><rect x="172" y="121" width="17" height="60" fill="#8d95ab"/>`,'class="art"')],
-   ['book','#8a4fe0',hill('#7038c8',h2),svg('0 0 240 190','<path d="M120 50Q80 26 24 38V156Q80 144 120 168Q160 144 216 156V38Q160 26 120 50z" fill="#fff"/><path d="M120 50V168" stroke="#d8ccf0" stroke-width="6"/>'+t('rainbow',40,60,.62)+`<g transform="translate(136 56) scale(.42)">${planetArt('Mars')}</g>`,'class="art"')]];
-  const canFull=document.fullscreenEnabled&&!navigator.standalone&&innerWidth>620;
-  app.innerHTML=`<header><button class="ico pip" aria-label="Hear Pip">${pip()}</button><div class="mid"><h1>${KID}'s Play Lab</h1></div>${canFull?`<button class="ico full" aria-label="Full screen">${ICON.full}</button>`:''}<button class="ico gear" aria-label="For grown-ups">${ICON.gear}</button>${soundBtn()}</header>
-    <div class="menu">${cards.map(c=>`<button class="card" data-g="${c[0]}" aria-label="${GAMES[c[0]]?.name||'Discovery book'}" style="background:${c[1]}">${c[2]}${c[3]}${GAMES[c[0]]?`<b class="tag">${D[c[0]].lv}</b>`:''}</button>`).join('')}</div>`;
-  S.prompt=pick([`Hi ${KID}! What do you want to play?`,`Hello ${KID}! Tap a picture to play!`,`Welcome back, ${KID}! Which game today?`]);wireTop();S.intro=null;tap($('.gear'),()=>{fx.pop();grown()});
-  if(canFull)tap($('.full'),()=>{fx.pop();(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})});
-  $$('.card').forEach(c=>tap(c,()=>{fx.pop();const g=c.dataset.g;setTimeout(()=>g==='book'?book():GAMES[g].run(),130)}));
+function gridHome() {
+  clear(); document.body.style.background = '#fff'; app.className = 'home';
+  const hill = (c, d) => `<svg class="hill" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="${d}" fill="${c}"/></svg>`, h1 = 'M0 14Q30-4 60 12T100 8V40H0z', h2 = 'M0 8Q25 22 55 8T100 12V40H0z', t = (n, x, y, s, b = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><g ${b ? 'class="bob"' : ''}>${TILE[n]}</g></g>`;
+  const cards = [
+    ['math', '#ffc928', hill('#f7a91c', h1), svg('0 0 240 190', [[1, 6], [4, 82], [5, 158]].map(([n, x], i) => `<g transform="translate(${x + 16} 182) scale(.780)"><g class="bob" style="animation-delay:${i * -.7}s">${tower(n)}</g></g>`).join('') + '<path d="M66 104h22M77 93v22M143 98h20M143 110h20" stroke="#fff" stroke-width="7" stroke-linecap="round"/>', 'class="art"')],
+    ['science', '#17a589', hill('#0f8a72', h2), svg('0 0 240 190', t('fire', 2, 62, .95, 1) + t('water', 142, 62, .95, 1) + t('steam', 74, -4, .92) + '<path d="M120 108v32M104 124h32" stroke="#fff" stroke-width="10" stroke-linecap="round"/>', 'class="art"')],
+    ['shapes', '#ff7757', hill('#e85a3c', h1), svg('0 0 300 270', `<g class="bob">${artOf(PICS.castle)}</g>`, 'class="art"')],
+    ['patterns', '#ff8fc0', hill('#f06aa6', h2), svg('0 0 240 190', [[0, 0, 0], [1, 1, 1], [0, 0, 0]].map((a, i) => `<g transform="translate(${i * 78 - 2} 40) scale(.9)"><g class="bob" style="animation-delay:${i * -.6}s">${lady(...a)}</g></g>`).join(''), 'class="art"')],
+    ['rocket', '#27307d', hill('#3d49a8', 'M0 20Q30 0 60 16T100 10V40H0z'), svg('0 0 240 190', `<g fill="#ffe27a"><circle cx="30" cy="40" r="4"/><circle cx="222" cy="136" r="4"/><circle cx="50" cy="112" r="3"/><circle cx="96" cy="14" r="3"/></g><g transform="translate(162 2) scale(.46)">${planetArt('Saturn')}</g><g transform="rotate(16 120 100) translate(28 4) scale(.62)"><g class="bob"><path class="flame" d="M124 254Q150 330 176 254z" fill="#ff8a1f"/>${artOf(SHIPS[0])}</g></g>`, 'class="art"')],
+    ['code', '#6fc35d', hill('#55ad45', h2), svg('0 0 240 190', t('castle', 146, 8, .9) + t('unicorn', 4, 84, .98, 1) + '<path d="M108 150H190V112M172 128l18-20 18 20" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>', 'class="art"')],
+    ['bridge', '#8fd3ff', hill('#2f8bdb', h1), svg('0 0 240 190', `<g transform="translate(152 40) scale(-.72 .72)">${TILE.elephant}</g><rect x="0" y="106" width="240" height="15" rx="4" fill="#c98a4b"/><path d="M60 102L90 60L120 102zM120 102L150 60L180 102z" fill="none" stroke="#ff4b3e" stroke-width="8" stroke-linejoin="round"/><rect x="52" y="121" width="17" height="60" fill="#8d95ab"/><rect x="172" y="121" width="17" height="60" fill="#8d95ab"/>`, 'class="art"')],
+    ['book', '#8a4fe0', hill('#7038c8', h2), svg('0 0 240 190', '<path d="M120 50Q80 26 24 38V156Q80 144 120 168Q160 144 216 156V38Q160 26 120 50z" fill="#fff"/><path d="M120 50V168" stroke="#d8ccf0" stroke-width="6"/>' + t('rainbow', 40, 60, .62) + `<g transform="translate(136 56) scale(.42)">${planetArt('Mars')}</g>`, 'class="art"')]];
+  const canFull = document.fullscreenEnabled && !navigator.standalone && innerWidth > 620;
+  app.innerHTML = `<header><button class="ico pip" aria-label="Hear Pip">${pip()}</button><div class="mid"><h1>${KID}'s Play Lab</h1></div>${canFull ? `<button class="ico full" aria-label="Full screen">${ICON.full}</button>` : ''}<button class="ico gear" aria-label="For grown-ups">${ICON.gear}</button>${soundBtn()}</header>
+    <div class="menu">${cards.map(c => `<button class="card" data-g="${c[0]}" aria-label="${GAMES[c[0]]?.name || 'Discovery book'}" style="background:${c[1]}">${c[2]}${c[3]}${GAMES[c[0]] ? `<b class="tag">${D[c[0]].lv}</b>` : ''}</button>`).join('')}</div>`;
+  S.prompt = pick([`Hi ${KID}! What do you want to play?`, `Hello ${KID}! Tap a picture to play!`, `Welcome back, ${KID}! Which game today?`]); wireTop(); S.intro = null; tap($('.gear'), () => { fx.pop(); grown() });
+  if (canFull) tap($('.full'), () => { fx.pop(); (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { }) });
+  $$('.card').forEach(c => tap(c, () => { fx.pop(); const g = c.dataset.g; setTimeout(() => g === 'book' ? book() : GAMES[g].run(), 130) }));
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); if (AC) AC.suspend().catch(() => { }) } else if (AC) AC.resume().catch(() => { }) });
 /* =====================================================================
    Living Playroom Home Screen (Sago Mini / Toca Boca storybook vector!)
    Cohesive warm lighting, soft drop shadows, sunlit rays, zero clutter,
@@ -2673,13 +2677,37 @@ const HUBS={
   },
 
   jigsaw(){
-    hubScreen('Jigsaw Puzzles','#e8f4ff',JIGSAW_SCENES.map(sc=>({
-      label:sc.say,
-      bg:sc.bg,
-      ink:sc.id==='moon'?'#fff':INK,
-      art:svg('0 0 300 300',sc.art),
-      go:()=>jigsaw(sc.id)
-    })),'Pick a puzzle to put together!');
+    clear();
+    document.body.style.background='#e8f4ff';
+    app.className='hub';
+    const pieces=[4,6,9,12][D.jigsaw.lv-1]||4;
+    app.innerHTML=`
+      <header>
+        <button class="ico homeb" aria-label="Home">${ICON.home}</button>
+        <div class="mid"><h1>Animal Puzzles</h1></div>
+        <button class="lvl" aria-label="Level ${D.jigsaw.lv}"><b>${D.jigsaw.lv}</b><i>${pieces}🧩</i></button>
+        <button class="ico pip" aria-label="Hear it again">${pip()}</button>
+        ${soundBtn()}
+      </header>
+      <div class="scroll"><div class="hub-grid jig-hub-grid">
+        ${JIGSAW_SCENES.map((sc,i)=>{
+          const done=D.book.jigsaw.includes(sc.id);
+          return `<button class="hub-card chunk popin" data-id="${sc.id}" style="background:${sc.bg};animation-delay:${i*40}ms" aria-label="${sc.say}">
+            ${done?'<span class="hub-done" aria-hidden="true">★</span>':''}
+            <div class="hub-art">${svg('0 0 300 300',sc.art)}</div>
+            <b class="hub-label">${sc.say}</b>
+          </button>`;
+        }).join('')}
+      </div></div>`;
+    wireTop();
+    tap($('.homeb'),()=>{fx.pop();home()});
+    tap($('.lvl'),()=>{fx.pop();levelMap('jigsaw')});
+    $$('.hub-card').forEach(el=>tap(el,()=>{
+      fx.pop();
+      const id=el.dataset.id;
+      setTimeout(()=>jigsaw(id),110);
+    }));
+    S.prompt='Pick an animal puzzle!';
   },
 
   trail(){
@@ -2900,16 +2928,15 @@ function trace(mode='numbers'){
 }
 
 /* =====================================================================
-   10. Jigsaw Puzzles (NEW!)
+   10. Jigsaw Puzzles — 10 Animal Friends & Adventures!
    Real interlocking jigsaw-shaped pieces (tabs & notches!) using SVG
-   clipPaths over cozy illustrated scenes: Axolotl Pond, Moon Landing,
-   Princess Castle, and Unicorn Meadow. Forgiving magnetic snap for
-   4-year-old fingers!
+   clipPaths over cozy illustrated scenes. Levels scale piece count:
+     Level 1: 4 pieces (2x2)   Level 2: 6 pieces (3x2)
+     Level 3: 9 pieces (3x3)   Level 4: 12 pieces (4x3)
    ===================================================================== */
 const JIGSAW_SCENES=[
   {
-    id:'axolotl',say:'Axolotl Pond',
-    bg:'#7ad8f5',
+    id:'axolotl',say:'Axolotl Pond',bg:'#7ad8f5',
     art:`
       <rect width="300" height="300" fill="#7ad8f5"/>
       <ellipse cx="150" cy="255" rx="180" ry="70" fill="#52c0eb"/>
@@ -2923,32 +2950,7 @@ const JIGSAW_SCENES=[
       <g transform="translate(26 22) scale(.84)">${artOf(PICS.axolotl)}</g>`
   },
   {
-    id:'moon',say:'Moon Landing',
-    bg:'#1d2260',
-    art:`
-      <rect width="300" height="300" fill="#1d2260"/>
-      <g fill="#ffe88a">${[[38,44,4],[96,28,3],[252,52,4.5],[270,136,3],[44,148,3.5],[188,42,3],[136,96,2.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
-      <ellipse cx="150" cy="276" rx="176" ry="64" fill="#d8d4ea"/>
-      <circle cx="86" cy="264" r="14" fill="#bcb7d6"/>
-      <circle cx="212" cy="258" r="18" fill="#bcb7d6"/>
-      <circle cx="154" cy="284" r="10" fill="#bcb7d6"/>
-      <g transform="translate(178 28) scale(.62)">${planetArt('Saturn')}</g>
-      <g transform="translate(28 52) rotate(-14 60 80) scale(.62)"><path class="flame" d="M124 254Q150 326 176 254z" fill="#ff9d2e"/>${artOf(SHIPS[0])}</g>`
-  },
-  {
-    id:'castle',say:'Princess Castle',
-    bg:'#aee2ff',
-    art:`
-      <rect width="300" height="300" fill="#aee2ff"/>
-      <g fill="none" stroke-width="11" opacity=".85">${['#ff6f69','#ffa84d','#ffe27a','#7ccf6b','#5cb8ff','#a47ef5'].map((c,i)=>`<path d="M${28+i*11} 230A${122-i*11} ${122-i*11} 0 0 1 ${272-i*11} 230" stroke="${c}"/>`).join('')}</g>
-      <ellipse cx="150" cy="276" rx="190" ry="62" fill="#78cf69"/>
-      <circle cx="56" cy="68" r="24" fill="#fff"/><circle cx="78" cy="60" r="20" fill="#fff"/><circle cx="96" cy="70" r="18" fill="#fff"/>
-      <circle cx="222" cy="82" r="20" fill="#fff"/><circle cx="242" cy="76" r="18" fill="#fff"/>
-      <g transform="translate(46 42) scale(.74)">${artOf(PICS.castle)}</g>`
-  },
-  {
-    id:'unicorn',say:'Unicorn Meadow',
-    bg:'#c7f0ff',
+    id:'unicorn',say:'Unicorn Meadow',bg:'#c7f0ff',
     art:`
       <rect width="300" height="300" fill="#c7f0ff"/>
       <circle cx="242" cy="58" r="32" fill="#ffc928"/>
@@ -2956,6 +2958,85 @@ const JIGSAW_SCENES=[
       <ellipse cx="232" cy="284" rx="160" ry="68" fill="#63bd56"/>
       ${[[46,246,'#ff6fb1'],[84,264,'#ffc928'],[236,248,'#ff8fc0'],[266,266,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="8" fill="${c}"/><circle cx="${x}" cy="${y}" r="3.5" fill="#ffe27a"/>`).join('')}
       <g transform="translate(26 32) scale(.82)">${artOf(PICS.unicorn)}</g>`
+  },
+  {
+    id:'cat',say:'Cat Garden',bg:'#dff4ff',
+    art:`
+      <rect width="300" height="300" fill="#dff4ff"/>
+      <circle cx="56" cy="56" r="28" fill="#ffc928"/>
+      <ellipse cx="150" cy="264" rx="190" ry="76" fill="#7ccf6b"/>
+      <rect x="0" y="216" width="300" height="22" fill="#f7ebd6"/>
+      ${[16,66,116,166,216,266].map(x=>`<rect x="${x}" y="190" width="20" height="48" rx="4" fill="#fffaf0"/>`).join('')}
+      ${[[44,260,'#ff6fb1'],[244,250,'#ffc928'],[264,272,'#ff8fc0']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="9" fill="${c}"/><circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('')}
+      <g transform="translate(30 22) scale(.8)">${artOf(PICS.cat)}</g>`
+  },
+  {
+    id:'whale',say:'Whale Ocean',bg:'#4ea8f5',
+    art:`
+      <rect width="300" height="300" fill="#4ea8f5"/>
+      <path d="M0 78Q38 56 75 78T150 78T225 78T300 78V300H0Z" fill="#2f8bdb"/>
+      <path d="M0 242Q75 216 150 242T300 236V300H0Z" fill="#f2cf88"/>
+      <path d="M36 250q-10-32 4-54m8 54q14-26 2-46" stroke="#39b86c" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <circle cx="242" cy="112" r="12" fill="#bfe9ff" opacity=".8"/>
+      <circle cx="262" cy="84" r="8" fill="#bfe9ff" opacity=".85"/>
+      <g transform="translate(22 30) scale(.84)">${artOf(PICS.whale)}</g>`
+  },
+  {
+    id:'turtle',say:'Turtle Reef',bg:'#5ad2e6',
+    art:`
+      <rect width="300" height="300" fill="#5ad2e6"/>
+      <ellipse cx="150" cy="278" rx="185" ry="62" fill="#f5d58c"/>
+      <path d="M40 250q-12-36 4-62m208 66q12-32-6-58" stroke="#35b44a" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <circle cx="66" cy="88" r="11" fill="#dffbff" opacity=".85"/>
+      <circle cx="242" cy="70" r="15" fill="#dffbff" opacity=".8"/>
+      <g transform="translate(28 36) scale(.82)">${artOf(PICS.turtle)}</g>`
+  },
+  {
+    id:'butterfly',say:'Butterfly Sky',bg:'#b7ecff',
+    art:`
+      <rect width="300" height="300" fill="#b7ecff"/>
+      <g fill="#fff" opacity=".92"><circle cx="66" cy="64" r="24"/><circle cx="92" cy="56" r="20"/><circle cx="112" cy="68" r="16"/><circle cx="222" cy="86" r="22"/><circle cx="246" cy="78" r="18"/></g>
+      <ellipse cx="150" cy="284" rx="190" ry="62" fill="#7ccf6b"/>
+      ${[[54,254,'#ff6fb1'],[118,266,'#ffe27a'],[196,260,'#ff8fc0'],[254,248,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="11" fill="${c}"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ffc928"/>`).join('')}
+      <g transform="translate(30 22) scale(.8)">${artOf(PICS.butterfly)}</g>`
+  },
+  {
+    id:'swan',say:'Swan Lake',bg:'#ffdcf0',
+    art:`
+      <rect width="300" height="300" fill="#ffdcf0"/>
+      <circle cx="150" cy="112" r="46" fill="#ffe89e" opacity=".85"/>
+      <rect y="182" width="300" height="118" fill="#6cc8f5"/>
+      <path d="M24 236q24-12 48 0t48 0 48 0 48 0 48 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"/>
+      <g transform="translate(26 26) scale(.82)">${artOf(PICS.swan)}</g>`
+  },
+  {
+    id:'elephant',say:'Elephant Parade',bg:'#ffe7ba',
+    art:`
+      <rect width="300" height="300" fill="#ffe7ba"/>
+      <circle cx="236" cy="66" r="36" fill="#ffc928"/>
+      <path d="M0 30L60 66L120 30L180 66L240 30L300 66" fill="none" stroke="#ff4f8b" stroke-width="6" stroke-dasharray="10 8"/>
+      <ellipse cx="150" cy="276" rx="190" ry="68" fill="#90d168"/>
+      <g transform="translate(32 30) scale(.8)">${artOf(PICS.elephant)}</g>`
+  },
+  {
+    id:'dragon',say:'Dragon Kingdom',bg:'#d9c8ff',
+    art:`
+      <rect width="300" height="300" fill="#d9c8ff"/>
+      <g fill="#ffe88a">${[[44,44,4],[252,58,4.5],[212,118,3],[82,110,3.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      <ellipse cx="150" cy="276" rx="190" ry="64" fill="#7ccf6b"/>
+      <circle cx="60" cy="70" r="24" fill="#fff4fa" opacity=".85"/><circle cx="88" cy="68" r="20" fill="#fff4fa" opacity=".85"/>
+      <g transform="translate(28 30) scale(.82)">${artOf(PICS.dragon)}</g>`
+  },
+  {
+    id:'mermaid',say:'Mermaid Cove',bg:'#6ce0dc',
+    art:`
+      <rect width="300" height="300" fill="#6ce0dc"/>
+      <path d="M0 86Q50 66 100 86T200 86T300 86V300H0Z" fill="#32b8c4"/>
+      <ellipse cx="150" cy="276" rx="190" ry="60" fill="#f5d58c"/>
+      <circle cx="52" cy="116" r="10" fill="#e6ffff" opacity=".85"/>
+      <circle cx="250" cy="86" r="14" fill="#e6ffff" opacity=".85"/>
+      <circle cx="232" cy="142" r="8" fill="#e6ffff" opacity=".8"/>
+      <g transform="translate(32 22) scale(.79)">${artOf(PICS.mermaid)}</g>`
   }
 ];
 
@@ -2988,12 +3069,13 @@ function jigsawPath(c,r,cols,rows,hTabs,vTabs){
 let jigsawNextId=null;
 function jigsaw(sceneId){
   const L=D.jigsaw.lv;
-  const cols=L===1?2:3,rows=L>=3?3:2;
+  const cols=L===1?2:L>=4?4:3;
+  const rows=L>=3?3:2;
   const pickId=sceneId||jigsawNextId;jigsawNextId=null;
-  const scene=JIGSAW_SCENES.find(s=>s.id===pickId)||pick(JIGSAW_SCENES);
+  const curIdx=Math.max(0,JIGSAW_SCENES.findIndex(s=>s.id===pickId));
+  const scene=pickId?JIGSAW_SCENES[curIdx]:pick(JIGSAW_SCENES);
   const w=300/cols,h=300/rows;
 
-  // Consistent interlocking tab directions shared by adjacent pieces!
   const hTabs=Array.from({length:rows-1},()=>Array.from({length:cols},()=>Math.random()<.5?1:-1));
   const vTabs=Array.from({length:rows},()=>Array.from({length:cols-1},()=>Math.random()<.5?1:-1));
 
@@ -3031,7 +3113,7 @@ function jigsaw(sceneId){
     const el=document.createElement('button');
     el.className='piece jig-piece popin';
     el.dataset.id=p.id;
-    el.setAttribute('aria-label',`Puzzle piece`);
+    el.setAttribute('aria-label','Puzzle piece');
     el.innerHTML=`<span>${pieceSvg(p)}</span>`;
     drag(el,{
       grow:()=>unit($('.stage>svg'))/pieceUnit(el),
@@ -3050,7 +3132,6 @@ function jigsaw(sceneId){
     if(Math.hypot(tx-x,ty-y)<reach){
       snap(el,p,tx,ty);return true;
     }
-    // Gentle wiggle if dropped near a different slot
     miss++;oops(el,'Not that spot yet! Try another place.');
     return false;
   }
@@ -3065,8 +3146,10 @@ function jigsaw(sceneId){
     if(queue.length&&!done)el.replaceWith(mkCell(queue.shift()));else el.classList.add('gone');
     if(done&&!over){
       over=true;S.hint=null;
-      await wait(240);drawBoard();
-      win('jigsaw',{miss,fact:`You finished ${scene.say}!`,next:()=>jigsaw(scene.id),extra:'build',pause:2200});
+      found('jigsaw',scene.id);
+      drawBoard();
+      const nextScene=JIGSAW_SCENES[(JIGSAW_SCENES.indexOf(scene)+1)%JIGSAW_SCENES.length];
+      win('jigsaw',{miss,fact:`You finished ${scene.say}!`,next:()=>jigsaw(nextScene.id),extra:'build',pause:2200});
     }
   }
 
