@@ -2,7 +2,7 @@
    Small tools
    ===================================================================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const app=$('#app'), INK='#2a2350';
+const app=$('#app'), INK='#3b2a45';
 const rnd=(a,b)=>a+Math.random()*(b-a), int=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[int(0,a.length-1)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -172,7 +172,7 @@ const prompt=t=>{S.prompt=t;return say(t)};
 const cv=$('#fx'),cx=cv.getContext('2d');let W=0,H=0,P=[],ticking=false,last=0;
 function size(){const d=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 size();
-const CONF=['#ff4b3e','#ffc928','#2f8bff','#35b44a','#ff6fb1','#17b3c4','#ff8a1f'];
+const CONF=['#ef5b4c','#f9bd3a','#3f93d8','#57a95a','#f585ae','#2aa9a6','#f58a3c'];
 function add(p){if(P.length>420)return;P.push(Object.assign({vx:0,vy:0,r:8,life:1,age:0,rot:0,vr:0,c:'#fff'},p));if(!ticking){ticking=true;last=performance.now();requestAnimationFrame(step)}}
 function starPath(c,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.52:r;c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}c.closePath()}
 function step(t){
@@ -189,7 +189,7 @@ function step(t){
       cx.fillStyle=INK;for(const s of [-1,1]){cx.beginPath();cx.arc(s*p.r*.26,-p.r*.06,p.r*.1,0,7);cx.fill()}
       cx.strokeStyle=INK;cx.lineWidth=p.r*.09;cx.lineCap='round';cx.beginPath();cx.arc(0,p.r*.08,p.r*.2,.3,2.84);cx.stroke()}
     else if(p.t==='heart'){p.x+=Math.sin(p.age*4+p.r)*1.2;cx.globalAlpha=a;cx.translate(p.x,p.y);cx.fillStyle=p.c;const r=p.r;cx.beginPath();cx.moveTo(0,r);cx.bezierCurveTo(-r*1.6,-r*.1,-r*.8,-r*1.3,0,-r*.45);cx.bezierCurveTo(r*.8,-r*1.3,r*1.6,-r*.1,0,r);cx.fill()}
-    else if(p.t==='balloon'){p.x+=Math.sin(p.age*2+p.r)*.8;if(p.y<-90)p.age=p.life;cx.globalAlpha=1;cx.translate(p.x,p.y);cx.strokeStyle='rgba(42,35,80,.5)';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,p.r*1.2);cx.quadraticCurveTo(8,p.r*1.8,0,p.r*2.5);cx.stroke();cx.fillStyle=p.c;cx.beginPath();cx.ellipse(0,0,p.r,p.r*1.2,0,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.ellipse(-p.r*.35,-p.r*.5,p.r*.16,p.r*.3,.5,0,7);cx.fill()}
+    else if(p.t==='balloon'){p.x+=Math.sin(p.age*2+p.r)*.8;if(p.y<-90)p.age=p.life;cx.globalAlpha=1;cx.translate(p.x,p.y);cx.strokeStyle='rgba(59,42,69,.5)';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,p.r*1.2);cx.quadraticCurveTo(8,p.r*1.8,0,p.r*2.5);cx.stroke();cx.fillStyle=p.c;cx.beginPath();cx.ellipse(0,0,p.r,p.r*1.2,0,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.ellipse(-p.r*.35,-p.r*.5,p.r*.16,p.r*.3,.5,0,7);cx.fill()}
     else if(p.t==='fly'){p.y+=Math.sin(p.age*5+p.r)*2;cx.globalAlpha=a;cx.translate(p.x,p.y);cx.rotate(.35);const w=.35+.65*Math.abs(Math.sin(p.age*11+p.r));cx.fillStyle=p.c;for(const s of[-1,1]){cx.beginPath();cx.ellipse(s*p.r*.62*w,-p.r*.3,p.r*.62*w,p.r*.6,0,0,7);cx.ellipse(s*p.r*.45*w,p.r*.45,p.r*.42*w,p.r*.42,0,0,7);cx.fill()}cx.fillStyle=INK;cx.fillRect(-p.r*.08,-p.r*.6,p.r*.16,p.r*1.3)}
     else if(p.t==='jewel'){p.vy=Math.min(300,p.vy+260*dt);cx.globalAlpha=a;cx.translate(p.x,p.y);cx.rotate(p.rot*.4);const r=p.r;cx.fillStyle=p.c;cx.beginPath();cx.moveTo(-r*.55,-r*.8);cx.lineTo(r*.55,-r*.8);cx.lineTo(r,-r*.2);cx.lineTo(0,r);cx.lineTo(-r,-r*.2);cx.fill();cx.fillStyle='rgba(255,255,255,.4)';cx.beginPath();cx.moveTo(-r*.55,-r*.8);cx.lineTo(r*.55,-r*.8);cx.lineTo(0,-r*.2);cx.fill()}
     else if(p.t==='bub'){p.vy=Math.max(p.vy-40*dt,-170);p.x+=Math.sin(p.age*3+p.r)*.7;
@@ -203,7 +203,7 @@ function step(t){
   }
   if(P.length)requestAnimationFrame(step);else{ticking=false;cx.clearRect(0,0,W,H)}
 }
-const sparks=(x,y,n=12,sp=110,cols=['#fff','#ffc928','#ff6fb1'])=>{for(let i=0;i<n;i++)add({t:'spark',x:x+rnd(-sp,sp)*.4,y:y+rnd(-sp,sp)*.4,vx:rnd(-sp,sp),vy:rnd(-sp,sp),r:rnd(8,20),life:rnd(.5,1.1),vr:rnd(-3,3),c:pick(cols)})};
+const sparks=(x,y,n=12,sp=110,cols=['#fff','#f9bd3a','#f585ae'])=>{for(let i=0;i<n;i++)add({t:'spark',x:x+rnd(-sp,sp)*.4,y:y+rnd(-sp,sp)*.4,vx:rnd(-sp,sp),vy:rnd(-sp,sp),r:rnd(8,20),life:rnd(.5,1.1),vr:rnd(-3,3),c:pick(cols)})};
 // Soap bubbles can be popped with a finger.
 addEventListener('pointerdown',e=>{const b=P.find(p=>p.t==='bub'&&Math.hypot(p.x-e.clientX,p.y-e.clientY)<p.r+16);if(b){b.age=b.life;fx.pop();sparks(b.x,b.y,6,70)}},{passive:true});
 
@@ -245,7 +245,7 @@ async function flyTo(el,x,y,k,ms=280){const b=el.firstElementChild,[a,c]=mid(el)
 // The helping hand, shown only when a hint asks for it.
 function hand(from,to){
   $('#hand')?.remove();const h=document.createElement('div');h.id='hand';
-  h.innerHTML='<svg viewBox="0 0 100 120"><path d="M36 60V18a11 11 0 0 1 22 0v32l22 5c9 2 13 9 12 18l-4 24c-2 11-9 17-20 17H50c-8 0-13-3-18-10L12 78c-5-8 5-17 13-11z" fill="#fff" stroke="#2a2350" stroke-width="6" stroke-linejoin="round"/></svg>';
+  h.innerHTML='<svg viewBox="0 0 100 120"><path d="M36 60V18a11 11 0 0 1 22 0v32l22 5c9 2 13 9 12 18l-4 24c-2 11-9 17-20 17H50c-8 0-13-3-18-10L12 78c-5-8 5-17 13-11z" fill="#a5673f" transform="translate(0 5)"/><path d="M36 60V18a11 11 0 0 1 22 0v32l22 5c9 2 13 9 12 18l-4 24c-2 11-9 17-20 17H50c-8 0-13-3-18-10L12 78c-5-8 5-17 13-11z" fill="#fff6e4"/><path d="M58 52v16M70 56v13" stroke="#e2c9a0" stroke-width="5" stroke-linecap="round"/><rect x="38" y="11" width="18" height="15" rx="8" fill="#f8aebf"/></svg>';
   document.body.append(h);const w=h.offsetWidth*.46,at=(p,s)=>({transform:`translate(${p[0]-w}px,${p[1]-8}px) scale(${s})`});
   to=to||from;const a=h.animate([{...at(from,1),opacity:0},{...at(from,1),opacity:1,offset:.15},{...at(from,.82),offset:.3},{...at(to,.82),offset:.75},{...at(to,1),opacity:1,offset:.88},{...at(to,1),opacity:0}],{duration:to===from?1500:2300,iterations:2,easing:'ease-in-out'});
   a.onfinish=()=>h.remove();

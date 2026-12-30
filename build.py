@@ -8,6 +8,10 @@ JS_MODULES = [
     "00_voice_map.js",
     "01_core.js",
     "02_art.js",
+    "02_shapes.js",
+    "02_characters.js",
+    "02_tiles.js",
+    "02_scenes.js",
     "03_app_shell.js",
     "04_game_math.js",
     "05_game_science.js",
@@ -36,7 +40,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="apple-mobile-web-app-title" content="Play Lab">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#8ed0c4">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">

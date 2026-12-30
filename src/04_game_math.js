@@ -36,10 +36,10 @@ function placeTower(n,tag='',pop=false){
   for(let t=0;t<tens;t++){
     const id=tag?`data-b="${tag}T${t}" data-val="10"`:'';
     s+=`<g ${id} class="${pop?'popin':''}" ${pop?`style="animation-delay:${t*80}ms"`:''}><g>
-      <rect x="${x}" y="${-112}" width="${barW}" height="110" rx="7" fill="#ffb01f" stroke="#d98a00" stroke-width="2.5"/>
-      ${Array.from({length:9},(_,j)=>`<line x1="${x+2}" y1="${-12-j*11}" x2="${x+barW-2}" y2="${-12-j*11}" stroke="#d98a00" stroke-width="1.6" opacity=".6"/>`).join('')}
-      <rect x="${x+4}" y="${-108}" width="5" height="98" rx="2.5" fill="#fff" opacity=".4"/>
-      <text x="${x+barW/2}" y="${-52}" font-size="13" fill="${INK}">10</text>
+      <rect x="${x}" y="${-112}" width="${barW}" height="111" rx="9" fill="#d18a26"/><rect x="${x}" y="${-112}" width="${barW-3}" height="106" rx="9" fill="#fbbc3f"/>
+      ${Array.from({length:9},(_,j)=>`<line x1="${x+4}" y1="${-12-j*11}" x2="${x+barW-7}" y2="${-12-j*11}" stroke="#d99a30" stroke-width="2" stroke-linecap="round"/>`).join('')}
+      <rect x="${x+4}" y="${-106}" width="4.500" height="30" rx="2.200" fill="#ffe7a6"/><rect x="${x+2.500}" y="-69" width="${barW-8}" height="22" rx="8" fill="#fff3dc"/>
+      <text x="${x+barW/2-1.5}" y="${-53.5}" font-size="13" fill="${INK}">10</text>
     </g></g>`;
     x+=barW+barGap;
   }
@@ -50,8 +50,7 @@ function placeTower(n,tag='',pop=false){
       const bx=startX+Math.floor(i/5)*(u+colGap),by=-(i%5+1)*u;
       const id=tag?`data-b="${tag}O${i}" data-val="1"`:'';
       s+=`<g ${id} class="${pop?'popin':''}" ${pop?`style="animation-delay:${(tens+i)*60}ms"`:''}><g>
-        <rect x="${bx+1}" y="${by+1}" width="${u-2}" height="${u-2}" rx="6" fill="${c}"/>
-        <rect x="${bx+5}" y="${by+4}" width="${u-12}" height="3.5" rx="1.7" fill="#fff" opacity=".45"/>
+        <rect x="${bx+1}" y="${by+1}" width="${u-2}" height="${u-2}" rx="7" fill="${dk(c,.24)}"/><rect x="${bx+1}" y="${by+1}" width="${u-2}" height="${u-5}" rx="7" fill="${c}"/>
         ${i===Math.min(ones,5)-1?smile(bx+u/2,by+u/2+1,.46):''}
       </g></g>`;
     }
@@ -133,15 +132,12 @@ function math(){
       const colA=BC[(nums[0]-1)%10+1],colB=BC[(nums[1]-1)%10+1];
       const tw=cols(sumVal)*U;
       let cells='';
-      if(sumVal===10)cells+=`<rect x="${-8}" y="${-5*U-8}" width="${tw+16}" height="${5*U+16}" rx="18" fill="#ffe27a" opacity=".45" stroke="#ffb01f" stroke-width="4"/>`;
+      if(sumVal===10)cells+=`<rect x="${-8}" y="${-5*U-8}" width="${tw+16}" height="${5*U+16}" rx="18" fill="#ffdf85" opacity=".45" stroke="#f5ab38" stroke-width="4"/>`;
       // Waving Numberblocks-style arms near the top + sturdy boots under the combined friend!
       const faceRows=Math.min(sumVal,5),rightRows=sumVal>5?Math.min(sumVal-5,5):faceRows;
       const armYL=-(faceRows-0.5)*U+4,armYR=-(rightRows-0.5)*U+4;
       const handC=sumVal>5?colB:colA;
-      cells+=`<path d="M2 ${armYL}q-13-2-14-16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-12" cy="${armYL-16}" r="5" fill="${colA}" stroke="${INK}" stroke-width="3"/>`;
-      cells+=`<path d="M${tw-2} ${armYR}q13-2 14-16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="${tw+12}" cy="${armYR-16}" r="5" fill="${handC}" stroke="${INK}" stroke-width="3"/>`;
-      cells+=`<path d="M${tw/2-11} -2v9M${tw/2+11} -2v9" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
-      cells+=`<rect x="${tw/2-20}" y="4" width="13" height="7" rx="3.5" fill="${INK}"/><rect x="${tw/2+7}" y="4" width="13" height="7" rx="3.5" fill="${INK}"/>`;
+      cells+=limbsArt(tw,armYL,armYR,colA,handC);
       for(let i=0;i<sumVal;i++){
         const[bx,by]=pos(i),col=i<nums[0]?colA:colB;
         cells+=`<g data-b="m${i}" class="popin" style="animation-delay:${i>=nums[0]?(i-nums[0])*45:0}ms"><g>${cell(bx,by,col,i===Math.min(sumVal,5)-1)}</g></g>`;
@@ -157,8 +153,8 @@ function math(){
       if(t==='+'||t==='−'||t==='='){
         const isComb=t==='+'&&canCombine&&showBlocks&&!solved;
         const cls=isComb?' class="spot math-op" data-op="combine"':'';
-        const opBg=isComb?`<circle cx="${x+24}" cy="${H0+44}" r="30" fill="#fff3cf" stroke="#ffc928" stroke-width="4"/>`:'';
-        s+=`<g${cls}>${opBg}${num(t,x+24,isComb?'#e89a00':INK)}</g>`;
+        const opBg=isComb?`<circle cx="${x+24}" cy="${H0+44}" r="30" fill="#fff3cf" stroke="#f9bd3a" stroke-width="4"/>`:'';
+        s+=`<g${cls}>${opBg}${num(t,x+24,isComb?'#d98a1e':INK)}</g>`;
         x+=58;continue;
       }
       const q=t===null||t==='#';
@@ -172,14 +168,14 @@ function math(){
         const interactive=showBlocks&&canFindBuild;
         const label=interactive&&mysteryN>0?`${minus?'−':'+'}${mysteryN}`:'?';
         s+=`<g class="${interactive?'spot math-q':'pulse'}" ${interactive?'data-op="grow"':''}>
-          <rect x="${x}" y="${H0+4}" width="${w}" height="84" rx="20" fill="${mysteryN>0?'#e6f9ea':'#fff3cf'}" stroke="${mysteryN>0?'#2fb457':'#ffc928'}" stroke-width="5" stroke-dasharray="13 9"/>
-          <text x="${x+w/2}" y="${H0+67}" font-size="${mysteryN>0?52:62}" fill="${mysteryN>0?'#1e8a3f':'#e89a00'}">${label}</text>
+          <rect x="${x}" y="${H0+4}" width="${w}" height="84" rx="20" fill="${mysteryN>0?'#e6f9ea':'#fff3cf'}" stroke="${mysteryN>0?'#4faa5f':'#f9bd3a'}" stroke-width="5" stroke-dasharray="13 9"/>
+          <text x="${x+w/2}" y="${H0+67}" font-size="${mysteryN>0?52:62}" fill="${mysteryN>0?'#37864a':'#d98a1e'}">${label}</text>
         </g>`;
         if(mystSpec){
           s+=`<g transform="translate(${x+(w-mystSpec.w)/2} ${H0-10})">${mystSpec.svg}</g>`;
         }
       }else{
-        s+=`<g class="${solved?'m-eq-win':''}">${num(v,x+w/2,q?'#1e8a3f':INK)}</g>`;
+        s+=`<g class="${solved?'m-eq-win':''}">${num(v,x+w/2,q?'#37864a':INK)}</g>`;
       }
 
       if(bSpec){
@@ -209,7 +205,7 @@ function math(){
     if(comb)comb.addEventListener('pointerdown',()=>{
       if(over)return;
       combined=true;fx.snap();
-      const[sx,sy]=mid(comb);sparks(sx,sy,16,120,['#ffe27a','#ff4f8b','#2fb457']);
+      const[sx,sy]=mid(comb);sparks(sx,sy,16,120,['#ffdf85','#ec5a8a','#4faa5f']);
       say(`${nums[0]} and ${nums[1]} together!`);
       draw(blocks,false);
     });
@@ -218,7 +214,7 @@ function math(){
       if(over)return;
       if(mysteryN>=Math.max(10,r+2)){mysteryN=0;fx.pop();draw(blocks,false);return}
       mysteryN++;fx.note(mysteryN%11);
-      const[sx,sy]=mid(grow);sparks(sx,sy,6,70,['#2fb457','#ffe27a']);
+      const[sx,sy]=mid(grow);sparks(sx,sy,6,70,['#4faa5f','#ffdf85']);
       const nowVal=minus?nums[0]-mysteryN:nums[0]+mysteryN;
       draw(blocks,false);
       if(mysteryN===r)say(`${mysteryN}! That makes ${total}!`);
@@ -231,7 +227,7 @@ function math(){
     const targetEl=$(`.stage [data-b="a${nums[0]-1-poppedCount}"]`);
     if(targetEl){
       const r0=targetEl.getBoundingClientRect();
-      sparks(r0.left+r0.width/2,r0.top+r0.height/2,8,85,['#ff8a1f','#ffe27a','#fff']);
+      sparks(r0.left+r0.width/2,r0.top+r0.height/2,8,85,['#f58a3c','#ffdf85','#fff']);
       targetEl.classList.add('leave');
     }
     poppedCount++;fx.pop();
@@ -336,7 +332,7 @@ function math(){
     run++;
     if(+b.dataset.n!==r){miss++;oops(b);return}
     over=true;b.classList.add('yes');
-    const[bx,by]=mid(b);sparks(bx,by,18,130,['#ffe27a','#2fb457','#fff','#ff6fb1']);
+    const[bx,by]=mid(b);sparks(bx,by,18,130,['#ffdf85','#4faa5f','#fff','#f585ae']);
     combined=false;poppedCount=subTarget;
     draw(blocks,true);
     const f=M.find?(minus?`${nums[0]} take away ${r} leaves ${total}!`:`${nums[0]} plus ${r} makes ${total}!`):`${terms.map(t=>t==='+'?'plus':t==='−'?'take away':t).join(' ')} ${minus?'leaves':'makes'} ${r}!`;

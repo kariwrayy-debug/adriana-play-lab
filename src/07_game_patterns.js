@@ -4,7 +4,7 @@
 const THEMES=[
  {t:'#ffe3ef',i:['crown','slipper','wand','gown','bow','princess']},{t:'#cdeffb',i:['fish','whale','octopus','shell','starfish','mermaid','turtle']},
  {t:'#dff3d2',i:['cat','bunny','butterfly','unicorn','elephant','swan']},{t:'#e5dcfb',i:['castle','dragon','carriage','crown','unicorn','princess']}];
-const GEMS=['#ff4f8b','#2f8bff','#35b44a','#ffb01f','#8a4fe0'];
+const GEMS=['#ec5a8a','#3f93d8','#57a95a','#f5ab38','#7f62c0'];
 const nice=n=>({bow:'ribbon',gown:'dress',carriage:'carriage',shell:'seashell'}[n]||n);
 let lastPat='';
 function patternRound(L){ // {cells, hide, opts, talk, group, grid}
@@ -33,6 +33,6 @@ function patterns(){
     if(h>1&&R.group){R.cells.forEach((_,i)=>cell(i).classList.add('u'+Math.floor(i/R.group)%2));say('The pattern starts again each time the frame changes color.');return}
     for(let i=0;i<R.cells.length;i++){if(me!==run||over)return;hop(i);if(i===R.hide)await wait(650);else if(R.cells[i].say)await sayHere(R.cells[i].say,900);else await wait(400)}};
   $$('.ans').forEach(b=>tap(b,async()=>{if(over||b.dataset.off)return;run++;if(!b.dataset.ok){miss++;oops(b);return}
-    over=true;b.classList.add('yes');const q=cell(R.hide);q.className='cellp popin';q.style.border='5px solid #2fb457';q.innerHTML=ans.s;fx.snap();
+    over=true;b.classList.add('yes');const q=cell(R.hide);q.className='cellp popin';q.style.border='5px solid #4faa5f';q.innerHTML=ans.s;fx.snap();
     win('patterns',{miss,fact:'',next:patterns,pause:1500+R.cells.length*110});await wait(700);q.classList.remove('popin');for(let i=0;i<R.cells.length;i++){hop(i);await wait(120)}}));
 }

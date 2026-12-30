@@ -66,21 +66,21 @@ function sciBurst(kind,x,y){
   }else if(kind==='splash'){
     fx.pour();fx.bubbles(14,1.2);
     for(let i=0;i<26;i++)add({t:'foam',x,y,vx:rnd(-260,260),vy:rnd(-520,-130),r:rnd(5,13),life:1.3,c:pick(['#bfe6ff','#fff','#6cc4ff'])});
-    for(let i=0;i<8;i++)add({t:'bub',x:x+rnd(-55,55),y:y+rnd(-10,30),vx:rnd(-30,30),vy:rnd(-130,-70),r:rnd(12,24),life:rnd(2.2,3.4),c:'#9fe4ff'});
+    for(let i=0;i<8;i++)add({t:'bub',x:x+rnd(-55,55),y:y+rnd(-10,30),vx:rnd(-30,30),vy:rnd(-130,-70),r:rnd(12,24),life:rnd(2.2,3.4),c:'#a9e0ee'});
   }else if(kind==='frost'){
     fx.sparkle();sparks(x,y,36,240,['#fff','#c9f0ff','#8fdcff']);
     for(let i=0;i<16;i++)add({t:'jewel',x:x+rnd(-70,70),y:y-rnd(10,50),vx:rnd(-90,90),vy:rnd(-200,-60),r:rnd(9,16),vr:rnd(-3,3),life:1.8,c:pick(['#fff','#b8f0ff','#7cd8ff'])});
   }else if(kind==='rainbow'){
     fx.fanfare();
-    const cols=['#ff4b3e','#ff8a1f','#ffd12e','#35b44a','#2f8bff','#8a4fe0'];
+    const cols=['#ef5b4c','#f58a3c','#ffd12e','#57a95a','#3f93d8','#7f62c0'];
     for(let i=0;i<42;i++){const a=-Math.PI*(i/41);add({t:'spark',x:x+Math.cos(a)*rnd(20,90),y:y+Math.sin(a)*rnd(20,70),vx:Math.cos(a)*rnd(110,220),vy:Math.sin(a)*rnd(130,240)-40,r:rnd(12,22),life:rnd(.8,1.5),c:cols[i%cols.length]})}
     for(let i=0;i<14;i++)add({t:'heart',x:x+rnd(-60,60),y:y+rnd(-10,20),vx:rnd(-50,50),vy:rnd(-240,-120),r:rnd(10,16),life:1.8,c:cols[i%cols.length]});
   }else if(kind==='grow'){
     [0,2,4,6,8].forEach((n,i)=>setTimeout(()=>fx.note(n),i*105));
-    sparks(x,y,28,220,['#9be88f','#ffe27a','#ff8fc0','#45bd63']);
-    for(let i=0;i<10;i++)add({t:'fly',x:x+rnd(-30,30),y:y+rnd(-10,20),vx:rnd(-130,130),vy:rnd(-190,-90),r:rnd(11,17),life:2.1,c:pick(['#ff6fb1','#ffc928','#8a4fe0','#45bd63'])});
+    sparks(x,y,28,220,['#9be88f','#ffdf85','#f8a3c0','#76c073']);
+    for(let i=0;i<10;i++)add({t:'fly',x:x+rnd(-30,30),y:y+rnd(-10,20),vx:rnd(-130,130),vy:rnd(-190,-90),r:rnd(11,17),life:2.1,c:pick(['#f585ae','#f9bd3a','#7f62c0','#76c073'])});
   }else{
-    fx.fizz(1.5);sparks(x,y,42,290,['#ffe27a','#ff8a1f','#ff4b3e','#fff']);
+    fx.fizz(1.5);sparks(x,y,42,290,['#ffdf85','#f58a3c','#ef5b4c','#fff']);
   }
 }
 
@@ -138,7 +138,7 @@ function science(){
     d.classList.add('filled');
     d.innerHTML=tile(n,'class="popin"')+`<b class="word">${n}</b>`;
     d.dataset.e=n;
-    const[dx,dy]=mid(d);sparks(dx,dy,7,65,['#fff','#ffe27a','#9be88f']);
+    const[dx,dy]=mid(d);sparks(dx,dy,7,65,['#fff','#ffdf85','#9be88f']);
     fx.pop();ready();
   };
 
@@ -183,7 +183,7 @@ function science(){
     [a,b].forEach(n=>put(n));
     mix.style.display='none';
     tray.innerHTML=opts.map(n=>elBtn(n,'ans chunk el')).join('');
-    $$('.ans').forEach(btn=>{btn.style.background='#fff';if(btn.dataset.e===target)btn.dataset.ok=1});
+    $$('.ans').forEach(btn=>{if(btn.dataset.e===target)btn.dataset.ok=1});
     prompt(intro('science')+`${a===b?a+' and more '+a:a+' and '+b}. What will they make?`);
     S.hint=()=>{say(strike()?'It will not be that one.':'Think about what you see outside.')};
     $$('.ans').forEach(el=>tap(el,async()=>{

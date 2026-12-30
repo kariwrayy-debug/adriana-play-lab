@@ -15,6 +15,7 @@ Includes **Pip** (built-in Web Speech voice guidance), synthesized Web Audio sou
 ## Structure
 
 - `src/` — Modular CSS and JS files (one per game/subsystem)
+  - `02_art.js`, `02_shapes.js`, `02_characters.js`, `02_tiles.js`, `02_scenes.js` — All the artwork: drawing kit, puzzle pieces, characters, small pictures, and the scene behind each game
 - `icons/` — App icons for Home Screen / PWA installation
 - `manifest.json` & `sw.js` — Offline-capable Progressive Web App support
 - `build.py` — Compiles `src/` into `index.html`

@@ -20,13 +20,13 @@ function puzzle({pic,turn=false,decoys=0,sil=false,onDone}){
     const selP=sel&&!sil?by[sel.dataset.id]:null;
     const isHinted=s=>glowId===s.i||(selP&&!s.inner&&same(selP,s)&&faces(selP,s));
     st().innerHTML=`<g class="pix">${
-      sil?slots.filter(s=>!s.inner).map(s=>g(s,'fill="#fff" fill-opacity=".72" stroke="#fff" stroke-opacity=".0"')).join(''):''
+      sil?slots.filter(s=>!s.inner).map(s=>g(s,'fill="#e6cfa8" stroke="none"')).join(''):''
     }${
       slots.filter(s=>!un.has(s.i)).map(s=>g(s)).join('')
     }${
       slots.filter(s=>un.has(s.i)&&(!sil||s.inner)).map(s=>g(s,isHinted(s)
-        ?`fill="#ffe27a" fill-opacity=".55" stroke="#fff" stroke-width="5" stroke-dasharray="9 5" class="hole hole-glow" data-s="${s.i}"`
-        :`fill="#fff" fill-opacity="${s.inner?.75:.42}" stroke="${INK}" stroke-opacity=".6" stroke-width="3" stroke-dasharray="8 6" class="hole" data-s="${s.i}"`)).join('')
+        ?`fill="#ffd968" fill-opacity=".9" stroke="#f3a62f" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 9" class="hole hole-glow" data-s="${s.i}"`
+        :`fill="${s.inner?'#f3e2c2':'#ecd8b5'}" stroke="#c39a68" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 8" class="hole" data-s="${s.i}"`)).join('')
     }</g>`;
   };
   draw();
@@ -71,7 +71,7 @@ function puzzle({pic,turn=false,decoys=0,sil=false,onDone}){
     slots.find(o=>o.i===s.i).c=p.c;
     placedN++;draw();
     fx.snap();fx.note((placedN-1)%11);
-    sparks(x,y,12,120,['#fff','#ffe27a',p.c]);
+    sparks(x,y,12,120,['#fff','#ffdf85',p.c]);
     if(queue.length&&!done)el.replaceWith(cellFor(queue.shift()));else el.classList.add('gone');
     if(done&&!over){
       over=true;S.hint=null;
@@ -102,18 +102,18 @@ function animatePic(name,stage){
     px.classList.remove('dance','pic-boing');void px.getBoundingClientRect();px.classList.add('pic-boing');
     if(name==='axolotl'){
       fx.bubbles(10,.9);
-      for(let i=0;i<8;i++)add({t:'bub',x:x+rnd(-55,55),y:y+rnd(-20,30),vx:rnd(-35,35),vy:rnd(-160,-85),r:rnd(12,24),life:rnd(2.1,3.2),c:pick(['#ff8fc0','#9fe4ff','#ffc7e1'])});
-      for(let i=0;i<6;i++)add({t:'heart',x:x+rnd(-50,50),y:y-10,vx:rnd(-45,45),vy:rnd(-210,-120),r:rnd(10,16),life:1.7,c:pick(['#ff5da2','#ff8fc0'])});
+      for(let i=0;i<8;i++)add({t:'bub',x:x+rnd(-55,55),y:y+rnd(-20,30),vx:rnd(-35,35),vy:rnd(-160,-85),r:rnd(12,24),life:rnd(2.1,3.2),c:pick(['#f8a3c0','#a9e0ee','#ffc7e1'])});
+      for(let i=0;i<6;i++)add({t:'heart',x:x+rnd(-50,50),y:y-10,vx:rnd(-45,45),vy:rnd(-210,-120),r:rnd(10,16),life:1.7,c:pick(['#e85f93','#f8a3c0'])});
     }else if(['fish','whale','turtle','mermaid','swan','boat'].includes(name)){
       fx.bubbles(10,.8);
-      for(let i=0;i<9;i++)add({t:'bub',x:x+rnd(-60,60),y:y+rnd(-10,40),vx:rnd(-40,40),vy:rnd(-150,-80),r:rnd(12,24),life:rnd(2.0,3.1),c:'#9fe4ff'});
+      for(let i=0;i<9;i++)add({t:'bub',x:x+rnd(-60,60),y:y+rnd(-10,40),vx:rnd(-40,40),vy:rnd(-150,-80),r:rnd(12,24),life:rnd(2.0,3.1),c:'#a9e0ee'});
     }else if(['cat','princess','unicorn','butterfly'].includes(name)){
       fx.sparkle();
-      for(let i=0;i<8;i++)add({t:'heart',x:x+rnd(-60,60),y:y+rnd(-10,20),vx:rnd(-55,55),vy:rnd(-230,-120),r:rnd(10,18),life:1.8,c:pick(['#ff4f8b','#ff8fc0','#ffc928'])});
-      if(name==='butterfly'||name==='unicorn')for(let i=0;i<6;i++)add({t:'fly',x:x+rnd(-40,40),y:y+rnd(-10,20),vx:rnd(-120,120),vy:rnd(-180,-90),r:rnd(12,18),life:2.2,c:pick(['#ff6fb1','#8a4fe0','#17b3c4','#ffc928'])});
+      for(let i=0;i<8;i++)add({t:'heart',x:x+rnd(-60,60),y:y+rnd(-10,20),vx:rnd(-55,55),vy:rnd(-230,-120),r:rnd(10,18),life:1.8,c:pick(['#ec5a8a','#f8a3c0','#f9bd3a'])});
+      if(name==='butterfly'||name==='unicorn')for(let i=0;i<6;i++)add({t:'fly',x:x+rnd(-40,40),y:y+rnd(-10,20),vx:rnd(-120,120),vy:rnd(-180,-90),r:rnd(12,18),life:2.2,c:pick(['#f585ae','#7f62c0','#2aa9a6','#f9bd3a'])});
     }else if(['castle','dragon','carriage'].includes(name)){
-      fx.sparkle();sparks(x,y,22,190,['#ffe27a','#ff4f8b','#8a4fe0','#fff']);
-      for(let i=0;i<7;i++)add({t:'star',x:x+rnd(-50,50),y:y-10,vx:rnd(-90,90),vy:rnd(-320,-180),r:rnd(12,20),vr:rnd(-3,3),life:1.9,c:'#ffc928'});
+      fx.sparkle();sparks(x,y,22,190,['#ffdf85','#ec5a8a','#7f62c0','#fff']);
+      for(let i=0;i<7;i++)add({t:'star',x:x+rnd(-50,50),y:y-10,vx:rnd(-90,90),vy:rnd(-320,-180),r:rnd(12,20),vr:rnd(-3,3),life:1.9,c:'#f9bd3a'});
     }else{
       fx.whoosh();
       for(let i=0;i<14;i++)add({t:'conf',x,y,vx:rnd(-180,180),vy:rnd(-340,-140),r:rnd(6,10),vr:rnd(-6,6),life:1.8,c:pick(CONF)});
@@ -136,7 +136,7 @@ function shapes(){
   }else if(shapeLv!==L||!shapeBag.length){
     shapeLv=L;shapeBag=shuffle(SHAPE_LV[L-1]||Object.keys(PICS));
   }
-  const n=shapeBag.pop(),pic=PICS[n];frame('shapes','<div class="stage"></div><div class="tray"></div>','--tray:31%');
+  const n=shapeBag.pop(),pic=PICS[n];frame('shapes','<div class="stage board"></div><div class="tray"></div>','--tray:31%');
   prompt(intro('shapes')+`Let us build ${/^[aeiou]/i.test(pic.say)?'an':'a'} ${pic.say}!`);
   puzzle({
     pic,
@@ -145,6 +145,7 @@ function shapes(){
     sil:L>=5,
     onDone:({miss})=>{
       found('shapes',n);
+      $('.pix').innerHTML=heroArt(n); // the shapes come to life as the real friend
       $('.pix').classList.add('dance');
       animatePic(n,$('.stage'));
       fx.sparkle();
