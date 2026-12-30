@@ -1844,7 +1844,6 @@ function gridHome(){
   $$('.card').forEach(c=>tap(c,()=>{fx.pop();const g=c.dataset.g;setTimeout(()=>g==='book'?book():GAMES[g].run(),130)}));
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
-home();
 /* =====================================================================
    Living Playroom Home Screen (Toca-Boca-inspired dollhouse world!)
    Every toy, picture, and piece of furniture IS a game portal.
@@ -2196,6 +2195,7 @@ function playroom(){
 
   S.prompt=pick([`Hi ${KID}! What do you want to play?`,`Hello ${KID}! Tap a picture to play!`,`Welcome back, ${KID}! Which game today?`]);
 }
+
 /* =====================================================================
    8. Color-by-Number Studio (NEW!)
    Simple, joyful 4yo UX: tap a big numbered color pot, then tap any
@@ -2391,6 +2391,8 @@ function paint(){
     say(`Tap number ${need+1}!`);
   };
 }
+
+home();
 }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {

@@ -349,3 +349,4 @@ function playroom(){
 
   S.prompt=pick([`Hi ${KID}! What do you want to play?`,`Hello ${KID}! Tap a picture to play!`,`Welcome back, ${KID}! Which game today?`]);
 }
+

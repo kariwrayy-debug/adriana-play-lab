@@ -100,4 +100,3 @@ function gridHome(){
   $$('.card').forEach(c=>tap(c,()=>{fx.pop();const g=c.dataset.g;setTimeout(()=>g==='book'?book():GAMES[g].run(),130)}));
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
-home();

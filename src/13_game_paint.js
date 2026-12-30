@@ -193,3 +193,4 @@ function paint(){
     say(`Tap number ${need+1}!`);
   };
 }
+
