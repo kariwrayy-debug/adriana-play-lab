@@ -102,6 +102,8 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) clamp(150px,var(--tray,29%)
 .piece{border-radius:clamp(18px,3.6vmin,34px);background:rgba(255,255,255,.34);position:relative;display:block}
 .piece>span{display:block;width:100%;height:100%;padding:6px}.piece svg{width:100%;height:100%}
 .piece.held{z-index:30}.piece.sel{background:rgba(255,255,255,.9)}.piece.gone{visibility:hidden}
+.hole-glow{transition:fill-opacity .2s}
+.pic-boing{animation:picboing .48s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:50% 80%}@keyframes picboing{35%{transform:scale(1.12,.92) translateY(-10px)}70%{transform:scale(.96,1.06)}}
 .turnme::after{content:"";position:absolute;right:5px;top:5px;width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23fff'/%3E%3Cpath d='M29 14a11 11 0 1 0 2 9' fill='none' stroke='%232a2350' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M31 7v9h-9z' fill='%232a2350'/%3E%3C/svg%3E")}
 
 /* patterns */
@@ -572,7 +574,8 @@ swan:{say:'swan',p:[['rtri',262,172,54,66,0,'#eadcf7'],['semi',160,232,196,92,18
 turtle:{say:'turtle',p:[['tri',38,220,34,42,-90,'#7ccf6b'],['rect',94,244,44,54,0,'#7ccf6b'],['rect',196,244,44,54,0,'#7ccf6b'],['circle',262,176,70,70,0,'#93de82'],['semi',146,166,200,120,0,'#2a9d5a'],['rect',146,230,210,24,0,'#ffc928'],['hex',146,146,56,48,0,'#8fe0a0',1],['hex',90,188,48,42,0,'#c9f2a8',1],['hex',202,188,48,42,0,'#c9f2a8',1]],d:eye(272,168,7)+grin(270,188)+cheek(250,188,7)},
 dragon:{say:'dragon',p:[['tri',262,214,56,120,112,'#6c49c9'],['tri',196,92,110,110,24,'#ff8fc0'],['rect',132,250,38,62,0,'#7d5be0'],['rect',200,250,38,62,0,'#7d5be0'],['oval',164,194,150,106,0,'#8f6cf0'],['oval',158,212,84,58,0,'#ffe27a',1],['para',90,146,84,88,0,'#8f6cf0'],['oval',66,92,104,66,-10,'#a488fa'],['tri',92,44,26,42,14,'#ffc928'],['tri',62,40,26,42,-6,'#ffc928'],['dia',130,108,28,40,0,'#ff8fc0'],['circle',74,82,30,30,0,'#ffffff',1]],d:eye(72,83,8)+grin(48,108,1.1)+'<circle cx="24" cy="92" r="3.500" fill="#2a2350"/>'},
 mermaid:{say:'mermaid',p:[['oval',150,108,120,140,0,'#e0483c'],['oval',98,170,24,82,36,'#c98a5c'],['oval',202,170,24,82,-36,'#c98a5c'],['rect',150,160,54,54,0,'#c98a5c'],['circle',150,92,78,78,0,'#dba072'],['semi',150,60,86,36,0,'#e0483c'],['tri',150,222,76,100,180,'#17b3c4'],['oval',118,280,76,32,-26,'#0fa08f'],['oval',182,280,76,32,26,'#0fa08f'],['trap',150,150,60,26,180,'#8a4fe0',1],['star',188,58,40,40,0,'#ffc928',1]],d:eye(136,94,5)+eye(164,94,5)+cheek(126,107)+cheek(174,107)+grin(150,108,.9)+'<path d="M134 196q8 8 16 0t16 0M140 214q5 6 10 0t10 0" stroke="#8fe8e0" stroke-width="4" fill="none" stroke-linecap="round"/>'},
-carriage:{say:'royal carriage',p:[['circle',150,146,170,170,0,'#ff8a1f'],['oval',150,146,76,170,0,'#ffa84d',1],['semi',150,120,70,54,0,'#bfeaff',1],['rect',150,182,70,62,0,'#ffd9ae',1],['trap',150,60,96,26,0,'#ffc928'],['pent',150,30,46,38,0,'#ff4f8b'],['circle',78,246,86,86,0,'#8a4fe0'],['circle',222,246,86,86,0,'#8a4fe0'],['star',78,246,42,42,0,'#ffe27a',1],['star',222,246,42,42,0,'#ffe27a',1]],d:'<circle cx="172" cy="182" r="5" fill="#a8551c"/>'+smile(150,130,.9)}
+carriage:{say:'royal carriage',p:[['circle',150,146,170,170,0,'#ff8a1f'],['oval',150,146,76,170,0,'#ffa84d',1],['semi',150,120,70,54,0,'#bfeaff',1],['rect',150,182,70,62,0,'#ffd9ae',1],['trap',150,60,96,26,0,'#ffc928'],['pent',150,30,46,38,0,'#ff4f8b'],['circle',78,246,86,86,0,'#8a4fe0'],['circle',222,246,86,86,0,'#8a4fe0'],['star',78,246,42,42,0,'#ffe27a',1],['star',222,246,42,42,0,'#ffe27a',1]],d:'<circle cx="172" cy="182" r="5" fill="#a8551c"/>'+smile(150,130,.9)},
+axolotl:{say:'axolotl',p:[['oval',232,190,104,42,-16,'#ff9ec7'],['oval',158,196,120,66,0,'#ffb8d9'],['oval',124,238,24,42,10,'#ff9ec7'],['oval',178,238,24,42,-10,'#ff9ec7'],['oval',74,104,54,22,-32,'#ff5da2'],['oval',60,132,58,22,-6,'#ff4f8b'],['oval',72,162,54,22,24,'#ff5da2'],['oval',196,104,54,22,32,'#ff5da2'],['oval',210,132,58,22,6,'#ff4f8b'],['oval',198,162,54,22,-24,'#ff5da2'],['oval',135,134,118,96,0,'#ffc7e1'],['heart',166,196,30,26,0,'#ff5da2',1]],d:eye(110,128,8)+eye(160,128,8)+cheek(96,146,8)+cheek(174,146,8)+'<path d="M120 148q15 11 30 0" stroke="#2a2350" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M242 182q20-12 30 2" stroke="#ff5da2" stroke-width="5" fill="none" stroke-linecap="round"/>'}
 };
 /* Seven spaceships, one for each trip */
 const fins=(y,w,h,c,x=0)=>[['rtril',150-x-w/2,y,w,h,0,c],['rtri',150+x+w/2,y,w,h,0,c]];
@@ -640,7 +643,7 @@ starfish:'<g transform="translate(50 52)" fill="#ff8a1f" stroke="#ff8a1f" stroke
 octopus:'<path d="M20 50Q18 12 50 12T80 50V64H20z" fill="#a05cf0"/><path d="M24 60q-2 22-14 26M38 62q0 20-6 28M62 62q0 20 6 28M76 60q2 22 14 26" stroke="#a05cf0" stroke-width="11" fill="none" stroke-linecap="round"/>'+smile(50,42,1.25),
 bunny:'<ellipse cx="36" cy="26" rx="10" ry="24" fill="#f4e6ee"/><ellipse cx="64" cy="26" rx="10" ry="24" fill="#f4e6ee"/><ellipse cx="36" cy="28" rx="5" ry="16" fill="#ffb3d1"/><ellipse cx="64" cy="28" rx="5" ry="16" fill="#ffb3d1"/><circle cx="50" cy="64" r="30" fill="#fff" stroke="#f4e6ee" stroke-width="3"/>'+smile(50,62,1.1)+'<circle cx="28" cy="72" r="5" fill="#ffb3d1"/><circle cx="72" cy="72" r="5" fill="#ffb3d1"/>'
 };
-for(const n of ['fish','cat','castle','butterfly','unicorn','whale','swan','turtle','dragon','mermaid','carriage','elephant','princess'])TILE[n]=`<g transform="scale(.333)">${artOf(PICS[n])}</g>`;
+for(const n of ['fish','cat','castle','butterfly','unicorn','whale','swan','turtle','dragon','mermaid','carriage','elephant','princess','axolotl'])TILE[n]=`<g transform="scale(.333)">${artOf(PICS[n])}</g>`;
 const gem=(c)=>`<path d="M28 18H72L92 44L50 90L8 44z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><path d="M8 44H92L50 90z" fill="#000" opacity=".12"/><path d="M28 18L34 44L50 90L66 44L72 18M34 44L50 18L66 44" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linejoin="round"/>`;
 const tile=(n,a='')=>svg('0 0 100 100',TILE[n],a);
 // A dress-up princess: hair, gown and headpiece can each change
@@ -1347,58 +1350,153 @@ function science(){
 }
 /* =====================================================================
    Shape puzzle: used by the picture builder and by the rocket
+   4yo UI/UX edition: forgiving magnetic snap, rising musical notes as
+   pieces lock in, subtle matching-slot glow when a piece is selected,
+   and finished pictures COME ALIVE when tapped!
    ===================================================================== */
 function puzzle({pic,turn=false,decoys=0,sil=false,onDone}){
-  const slots=slotsOf(pic),un=new Set(slots.map(s=>s.i)),st=()=>$('.stage>svg');let miss=0,sel=null,over=false,pid=0;
+  const slots=slotsOf(pic),un=new Set(slots.map(s=>s.i)),st=()=>$('.stage>svg');let miss=0,sel=null,over=false,pid=0,placedN=0;
   const kinds=[...new Set(slots.map(s=>s.k))],spare=shuffle(['pent','hex','para','quarter','star','heart','dia','trap','rtri','semi','oval'].filter(k=>!kinds.includes(k)));
   const turned=(k,w,h,r)=>{const n=symm(k,w,h);if(!turn||n<=90)return r;const a=[90,180,270].filter(q=>q%n);return r+pick(a)};
   const all=shuffle([...slots.map(s=>({k:s.k,w:s.w,h:s.h,c:s.c,r:turned(s.k,s.w,s.h,s.r)})),...Array.from({length:decoys},(_,i)=>({k:spare[i%spare.length],w:int(50,80),h:int(46,76),c:pick(CONF),r:0,fake:1}))]).map(p=>({...p,id:pid++}));
   const N=Math.min(6,all.length),queue=all.slice(N),big=Math.max(...slots.map(s=>Math.hypot(s.w,s.h)));
   const tray=$('.tray');tray.className='tray bits';tray.style.setProperty('--c',wide()?2:innerWidth>innerHeight?6:3);
   $('.stage').innerHTML=svg('0 0 300 300','','class="full"');
-  const draw=()=>{const g=(s,x)=>bit(s,x);st().innerHTML=`<g class="pix">${sil?slots.filter(s=>!s.inner).map(s=>g(s,'fill="#fff" fill-opacity=".72" stroke="#fff" stroke-opacity=".0"')).join(''):''}${slots.filter(s=>!un.has(s.i)).map(s=>g(s)).join('')}${slots.filter(s=>un.has(s.i)&&(!sil||s.inner)).map(s=>g(s,`fill="#fff" fill-opacity="${s.inner?.75:.42}" stroke="${INK}" stroke-opacity=".6" stroke-width="3" stroke-dasharray="8 6" class="hole" data-s="${s.i}"`)).join('')}</g>`};
-  draw();
   const by={},view=p=>{const a=p.r*Math.PI/180,bw=Math.abs(p.w*Math.cos(a))+Math.abs(p.h*Math.sin(a)),bh=Math.abs(p.w*Math.sin(a))+Math.abs(p.h*Math.cos(a)),d=Math.max(bw,bh)*.86+big*.13;return svg(`${-d/2} ${-d/2} ${d} ${d}`,bit({...p,x:0,y:0}))};
   const same=(p,s)=>p.k===s.k&&Math.abs(p.w-s.w)<3&&Math.abs(p.h-s.h)<3;
   const faces=(p,s)=>{const n=symm(p.k,p.w,p.h),d=(((p.r-s.r)%n)+n)%n;return d<2||n-d<2};
+  const draw=(glowId=null)=>{
+    const g=(s,x)=>bit(s,x);
+    const selP=sel&&!sil?by[sel.dataset.id]:null;
+    const isHinted=s=>glowId===s.i||(selP&&!s.inner&&same(selP,s)&&faces(selP,s));
+    st().innerHTML=`<g class="pix">${
+      sil?slots.filter(s=>!s.inner).map(s=>g(s,'fill="#fff" fill-opacity=".72" stroke="#fff" stroke-opacity=".0"')).join(''):''
+    }${
+      slots.filter(s=>!un.has(s.i)).map(s=>g(s)).join('')
+    }${
+      slots.filter(s=>un.has(s.i)&&(!sil||s.inner)).map(s=>g(s,isHinted(s)
+        ?`fill="#ffe27a" fill-opacity=".55" stroke="#fff" stroke-width="5" stroke-dasharray="9 5" class="hole hole-glow" data-s="${s.i}"`
+        :`fill="#fff" fill-opacity="${s.inner?.75:.42}" stroke="${INK}" stroke-opacity=".6" stroke-width="3" stroke-dasharray="8 6" class="hole" data-s="${s.i}"`)).join('')
+    }</g>`;
+  };
+  draw();
   const grow=el=>unit(st())/pieceUnit(el);
-  function cellFor(p){const el=document.createElement('button');el.className='piece popin'+(turn?' turnme':'');el.dataset.id=p.id;el.setAttribute('aria-label',SAY[p.k]);el.innerHTML=`<span>${view(p)}</span>`;by[p.id]=p;
-    drag(el,{grow:()=>grow(el),tap:()=>{if(turn){p.r+=90;el.firstElementChild.innerHTML=view(p);pickUp(el);return}pickUp(el);say(SAY[p.k])},drop:(x,y)=>drop(el,x,y)});return el}
-  const pickUp=el=>{$$('.piece').forEach(e=>e.classList.toggle('sel',e===el));sel=el};
+  function cellFor(p){
+    const el=document.createElement('button');
+    el.className='piece popin'+(turn?' turnme':'');
+    el.dataset.id=p.id;
+    el.setAttribute('aria-label',SAY[p.k]);
+    el.innerHTML=`<span>${view(p)}</span>`;
+    by[p.id]=p;
+    drag(el,{
+      grow:()=>grow(el),
+      tap:()=>{
+        if(turn){p.r+=90;el.firstElementChild.innerHTML=view(p);pickUp(el);return}
+        pickUp(el);say(SAY[p.k]);
+      },
+      drop:(x,y)=>drop(el,x,y)
+    });
+    return el;
+  }
+  const pickUp=el=>{$$('.piece').forEach(e=>e.classList.toggle('sel',e===el));sel=el;if(!over)draw()};
   all.slice(0,N).forEach(p=>tray.append(cellFor(p)));
   function drop(el,x,y){
-    if(over||el.dataset.off)return false;const p=by[el.dataset.id],u=unit(st());
-    const near=slots.filter(s=>un.has(s.i)).map(s=>{const[a,b]=toScreen(st(),s.x,s.y);return{s,d:Math.hypot(a-x,b-y),reach:Math.max(44,Math.min(90,Math.min(s.w,s.h)*u*.75))}}).filter(o=>o.d<o.reach).sort((a,b)=>a.d-b.d);
+    if(over||el.dataset.off)return false;
+    const p=by[el.dataset.id],u=unit(st());
+    const near=slots.filter(s=>un.has(s.i)).map(s=>{
+      const[a,b]=toScreen(st(),s.x,s.y);
+      return{s,d:Math.hypot(a-x,b-y),reach:Math.max(52,Math.min(98,Math.min(s.w,s.h)*u*.82))};
+    }).filter(o=>o.d<o.reach).sort((a,b)=>a.d-b.d);
     if(!near.length)return false;
-    const hit=near.find(o=>same(p,o.s)&&faces(p,o.s));if(hit){place(el,p,hit.s);return true}
-    miss++;const kin=near.find(o=>same(p,o.s));oops(el,kin?'Right shape! Does it point the right way?':undefined);return false}
+    const hit=near.find(o=>same(p,o.s)&&faces(p,o.s));
+    if(hit){place(el,p,hit.s);return true}
+    miss++;const kin=near.find(o=>same(p,o.s));
+    oops(el,kin?'Right shape! Does it point the right way?':undefined);
+    return false;
+  }
   async function place(el,p,s){
-    el.dataset.off=1;un.delete(s.i);if(sel===el)sel=null;const done=!un.size,[x,y]=toScreen(st(),s.x,s.y);
-    await flyTo(el,x,y,grow(el),130);slots.find(o=>o.i===s.i).c=p.c;draw();fx.snap();sparks(x,y,8,110);
+    el.dataset.off=1;un.delete(s.i);if(sel===el)sel=null;
+    const done=!un.size,[x,y]=toScreen(st(),s.x,s.y);
+    await flyTo(el,x,y,grow(el),125);
+    slots.find(o=>o.i===s.i).c=p.c;
+    placedN++;draw();
+    fx.snap();fx.note((placedN-1)%11);
+    sparks(x,y,12,120,['#fff','#ffe27a',p.c]);
     if(queue.length&&!done)el.replaceWith(cellFor(queue.shift()));else el.classList.add('gone');
-    if(done&&!over){over=true;S.hint=null;await wait(300);$('.pix').innerHTML=slots.map(s=>bit(s)).join('')+(pic.d||'');onDone({miss})}}
+    if(done&&!over){
+      over=true;S.hint=null;
+      await wait(280);
+      $('.pix').innerHTML=slots.map(s=>bit(s)).join('')+(pic.d||'');
+      onDone({miss});
+    }
+  }
   // Tapping a piece and then its place works as well as dragging.
   $('.stage').addEventListener('pointerup',e=>{if(sel&&!sel.classList.contains('held'))drop(sel,e.clientX,e.clientY)});
-  let hel=null,hs=0;S.hint=()=>{
+  let hel=null,hs=0;
+  S.hint=()=>{
     if(!hel||hel.dataset.off||!hel.isConnected){hs=0;hel=$$('.piece').find(e=>!e.dataset.off&&!by[e.dataset.id].fake)}
     if(!hel){const f=$('.piece:not([data-off])');if(f&&queue.length)f.replaceWith(cellFor(queue.shift()));return}
-    const p=by[hel.dataset.id],s=slots.find(s=>un.has(s.i)&&same(p,s)&&faces(p,s))||slots.find(s=>un.has(s.i)&&same(p,s));if(!s)return;hs++;
-    if(hs===1){look(hel);say(`Look at this ${SAY[p.k]}. Find the space that matches.`);return}
+    const p=by[hel.dataset.id],s=slots.find(s=>un.has(s.i)&&same(p,s)&&faces(p,s))||slots.find(s=>un.has(s.i)&&same(p,s));
+    if(!s)return;hs++;
+    if(hs===1){look(hel);draw(s.i);say(`Look at this ${SAY[p.k]}. Find the space that matches.`);return}
     if(!faces(p,s)){look(hel);say(`Tap the ${SAY[p.k]} to turn it.`);hs=1;return}
-    say('It goes here.');hand(mid(hel),toScreen(st(),s.x,s.y))};
+    say('It goes here.');hand(mid(hel),toScreen(st(),s.x,s.y));
+  };
 }
+
+/* Bring finished Shape Pictures to life when tapped! */
+function animatePic(name,stage){
+  const px=$('.pix',stage);if(!px)return;
+  const[x,y]=mid(stage);
+  const react=()=>{
+    px.classList.remove('dance','pic-boing');void px.getBoundingClientRect();px.classList.add('pic-boing');
+    if(name==='axolotl'){
+      fx.bubbles(10,.9);
+      for(let i=0;i<8;i++)add({t:'bub',x:x+rnd(-55,55),y:y+rnd(-20,30),vx:rnd(-35,35),vy:rnd(-160,-85),r:rnd(12,24),life:rnd(2.1,3.2),c:pick(['#ff8fc0','#9fe4ff','#ffc7e1'])});
+      for(let i=0;i<6;i++)add({t:'heart',x:x+rnd(-50,50),y:y-10,vx:rnd(-45,45),vy:rnd(-210,-120),r:rnd(10,16),life:1.7,c:pick(['#ff5da2','#ff8fc0'])});
+    }else if(['fish','whale','turtle','mermaid','swan','boat'].includes(name)){
+      fx.bubbles(10,.8);
+      for(let i=0;i<9;i++)add({t:'bub',x:x+rnd(-60,60),y:y+rnd(-10,40),vx:rnd(-40,40),vy:rnd(-150,-80),r:rnd(12,24),life:rnd(2.0,3.1),c:'#9fe4ff'});
+    }else if(['cat','princess','unicorn','butterfly'].includes(name)){
+      fx.sparkle();
+      for(let i=0;i<8;i++)add({t:'heart',x:x+rnd(-60,60),y:y+rnd(-10,20),vx:rnd(-55,55),vy:rnd(-230,-120),r:rnd(10,18),life:1.8,c:pick(['#ff4f8b','#ff8fc0','#ffc928'])});
+      if(name==='butterfly'||name==='unicorn')for(let i=0;i<6;i++)add({t:'fly',x:x+rnd(-40,40),y:y+rnd(-10,20),vx:rnd(-120,120),vy:rnd(-180,-90),r:rnd(12,18),life:2.2,c:pick(['#ff6fb1','#8a4fe0','#17b3c4','#ffc928'])});
+    }else if(['castle','dragon','carriage'].includes(name)){
+      fx.sparkle();sparks(x,y,22,190,['#ffe27a','#ff4f8b','#8a4fe0','#fff']);
+      for(let i=0;i<7;i++)add({t:'star',x:x+rnd(-50,50),y:y-10,vx:rnd(-90,90),vy:rnd(-320,-180),r:rnd(12,20),vr:rnd(-3,3),life:1.9,c:'#ffc928'});
+    }else{
+      fx.whoosh();
+      for(let i=0;i<14;i++)add({t:'conf',x,y,vx:rnd(-180,180),vy:rnd(-340,-140),r:rnd(6,10),vr:rnd(-6,6),life:1.8,c:pick(CONF)});
+    }
+  };
+  stage.style.cursor='pointer';
+  stage.addEventListener('pointerup',react);
+  react();
+}
+
 /* =====================================================================
    3. Shape pictures
    ===================================================================== */
-const SHAPE_LV=[['fish','boat','cat'],['castle','butterfly','airplane'],['princess','elephant','unicorn'],['whale','swan','turtle'],['dragon','mermaid','carriage'],null];
+const SHAPE_LV=[['axolotl','fish','boat','cat'],['castle','butterfly','airplane'],['princess','elephant','unicorn'],['whale','swan','turtle'],['dragon','mermaid','carriage'],null];
 let shapeBag=[],shapeLv=0;
 function shapes(){
   const L=D.shapes.lv;if(shapeLv!==L||!shapeBag.length){shapeLv=L;shapeBag=shuffle(SHAPE_LV[L-1]||Object.keys(PICS))}
   const n=shapeBag.pop(),pic=PICS[n];frame('shapes','<div class="stage"></div><div class="tray"></div>','--tray:31%');
-  prompt(intro('shapes')+`Let us build a ${pic.say}!`);
-  puzzle({pic,turn:L>=4,decoys:L===3?2:L===5?2:L===6?3:0,sil:L>=5,onDone:({miss})=>{found('shapes',n);$('.pix').classList.add('dance');fx.sparkle();win('shapes',{miss,fact:`It is a ${pic.say}!`,next:shapes,extra:'build',pause:2600})}});
+  prompt(intro('shapes')+`Let us build ${/^[aeiou]/i.test(pic.say)?'an':'a'} ${pic.say}!`);
+  puzzle({
+    pic,
+    turn:L>=4,
+    decoys:L===3?2:L===5?2:L===6?3:0,
+    sil:L>=5,
+    onDone:({miss})=>{
+      found('shapes',n);
+      $('.pix').classList.add('dance');
+      animatePic(n,$('.stage'));
+      fx.sparkle();
+      win('shapes',{miss,fact:`It is ${/^[aeiou]/i.test(pic.say)?'an':'a'} ${pic.say}!`,next:shapes,extra:'build',pause:2600});
+    }
+  });
 }
-
 /* =====================================================================
    4. Pattern parade
    ===================================================================== */
